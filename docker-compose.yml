@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: linkedin-content-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: linkedin_content
+      POSTGRES_USER: linkedin
+      POSTGRES_PASSWORD: linkedin_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkedin -d linkedin_content"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
