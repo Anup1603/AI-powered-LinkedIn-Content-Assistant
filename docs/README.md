@@ -36,6 +36,7 @@ This folder contains the planning, product, design, and technical documents for 
 
 - [Security, Privacy, and Compliance](quality/11-security-privacy-compliance.md)
 - [Testing Strategy](quality/12-testing-strategy.md)
+- [Swagger API Testing Guide](quality/13-swagger-api-testing-guide.md)
 
 ## Reading Order
 
@@ -51,6 +52,7 @@ This folder contains the planning, product, design, and technical documents for 
 10. [Implementation Plan](delivery/10-implementation-plan.md)
 11. [Security, Privacy, and Compliance](quality/11-security-privacy-compliance.md)
 12. [Testing Strategy](quality/12-testing-strategy.md)
+13. [Swagger API Testing Guide](quality/13-swagger-api-testing-guide.md)
 
 ## Current Product Stage
 
