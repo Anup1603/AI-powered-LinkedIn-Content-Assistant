@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create Post Modal — Mockup</title>
+<link rel="stylesheet" href="mockup.css" />
+</head>
+<body>
+<!-- Dimmed hub behind -->
+<div class="scrim"></div>
+
+<!-- ============ FULL-SCREEN MODAL ============ -->
+<div class="modal">
+  <div class="modal-head">
+    <div class="row gap12">
+      <div class="brand-logo gradient-primary" style="width:30px;height:30px;border-radius:8px;font-size:11px">✦</div>
+      <div>
+        <div class="semib" style="font-size:15px">Create LinkedIn Post</div>
+        <div class="tiny muted">Generate with AI — or type your own idea. Topics are optional.</div>
+      </div>
+    </div>
+    <a class="btn btn-ghost btn-icon" href="posts-hub.html" title="Close">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </a>
+  </div>
+
+  <div class="modal-body">
+    <div style="max-width:1180px; margin:0 auto; display:grid; grid-template-columns: 1fr 1fr; gap:22px; align-items:start">
+
+      <!-- ============ LEFT: input + suggestions + controls ============ -->
+      <div class="col gap16">
+        <div class="card card-pad">
+          <div class="row between">
+            <span class="label">Your idea or topic <span style="color:var(--muted-foreground); text-transform:none; font-weight:500">(optional)</span></span>
+            <button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:color-mix(in oklch, var(--primary) 40%, transparent)">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/></svg>
+              Suggest topics
+            </button>
+          </div>
+          <textarea class="textarea mt8" placeholder="Paste an idea, notes, or reference text — or click “Suggest topics” to let AI propose some.">Lessons from migrating our app to a new framework — what I'd tell my past self.</textarea>
+          <div class="tiny muted mt8">68 characters · Be specific for better results</div>
+
+          <!-- AI-suggested topics (appears after clicking Suggest topics) -->
+          <div class="mt16">
+            <div class="row gap8 mb8"><svg class="ic" style="width:14px;height:14px;color:var(--primary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/></svg><span class="xs semib">AI suggestions — click one to use it</span></div>
+            <div class="col gap8">
+              <button class="topic-card">
+                <div class="row between"><b class="small">The framework migration nobody warns you about</b><span class="badge badge-secondary">Storytelling</span></div>
+                <p class="tiny muted mt8">Angle: a candid retro that turns a painful migration into hard-won, shareable lessons.</p>
+              </button>
+              <button class="topic-card">
+                <div class="row between"><b class="small">5 signs your codebase has outgrown its framework</b><span class="badge badge-secondary">Educational</span></div>
+                <p class="tiny muted mt8">Angle: a checklist post that helps engineers diagnose tech-debt before it bites.</p>
+              </button>
+              <button class="topic-card">
+                <div class="row between"><b class="small">Why we rewrote instead of refactored</b><span class="badge badge-secondary">Thought Leadership</span></div>
+                <p class="tiny muted mt8">Angle: a contrarian take that sparks debate among engineering leaders.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="card card-pad">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+            <div class="col gap6"><span class="label">Format</span><div class="select between"><span class="small">Storytelling</span><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+            <div class="col gap6"><span class="label">Tone</span><div class="select between"><span class="small">Founder</span><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+            <div class="col gap6"><span class="label">Variations</span>
+              <div class="row gap8"><button class="btn btn-outline btn-icon">−</button><span class="semib" style="width:24px; text-align:center">3</span><button class="btn btn-outline btn-icon">+</button></div>
+            </div>
+            <div class="col gap6"><span class="label">Knowledge Base</span>
+              <div class="row gap8" style="height:36px"><span class="switch on"><span class="knob"></span></span><span class="small">Enabled</span></div>
+            </div>
+          </div>
+          <hr class="separator mt16" />
+          <div class="row between mt16">
+            <span class="tiny muted">Powered by Gemini · grounded in your Knowledge Base</span>
+            <button class="btn btn-primary gradient-primary"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/></svg>Generate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: generated variations ============ -->
+      <div class="col gap12">
+        <div class="row between">
+          <span class="semib" style="font-size:15px">Generated variations</span>
+          <button class="btn btn-ghost btn-sm muted"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Generate more</button>
+        </div>
+
+        <div class="card card-pad var-card">
+          <div class="row between">
+            <div class="row gap8"><span class="num">1</span><b class="small">Direct & punchy</b></div>
+            <span class="badge b-emerald"><svg class="ic" style="width:11px;height:11px" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 9.5l6.9-.6z"/></svg>92%</span>
+          </div>
+          <p class="var-text mt12">I spent 3 weeks migrating our app to a new framework.
+
+Here's what I'd tell my past self:
+
+1. The rewrite is never "just the code."
+2. Your tests are the migration plan.
+3. Ship in slices, not in a big bang.
+
+Momentum beats perfection every single time.</p>
+          <hr class="separator mt12" />
+          <div class="row gap8 mt12">
+            <a class="btn btn-outline btn-sm grow" href="editor.html" style="justify-content:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</a>
+            <a class="btn btn-primary gradient-primary btn-sm grow" href="posts-hub.html" style="justify-content:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save as Draft</a>
+          </div>
+        </div>
+
+        <div class="card card-pad var-card">
+          <div class="row between">
+            <div class="row gap8"><span class="num">2</span><b class="small">Story-led</b></div>
+            <span class="badge b-emerald"><svg class="ic" style="width:11px;height:11px" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 9.5l6.9-.6z"/></svg>88%</span>
+          </div>
+          <p class="var-text mt12">On day 4 of our framework migration, everything broke.
+
+Not the code — the assumptions.
+
+What looked like a weekend job became a lesson in humility, sequencing, and trusting your test suite…</p>
+          <hr class="separator mt12" />
+          <div class="row gap8 mt12">
+            <a class="btn btn-outline btn-sm grow" href="editor.html" style="justify-content:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</a>
+            <a class="btn btn-primary gradient-primary btn-sm grow" href="posts-hub.html" style="justify-content:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save as Draft</a>
+          </div>
+        </div>
+
+        <div class="note" style="align-self:flex-start"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>Saving a draft adds it to the Posts list instantly &amp; closes this window.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-outline theme-fab" onclick="document.documentElement.classList.toggle('theme-light')">◐ Theme</button>
+
+<style>
+  .topic-card { text-align:left; width:100%; border:1px solid var(--border); background: color-mix(in oklch, var(--background) 50%, transparent); border-radius:11px; padding:11px 12px; cursor:pointer; transition:.13s; }
+  .topic-card:hover { border-color: color-mix(in oklch, var(--primary) 45%, transparent); background: color-mix(in oklch, var(--primary) 7%, transparent); }
+  .switch { width:38px; height:22px; border-radius:999px; background: var(--primary); position:relative; display:inline-block; }
+  .switch .knob { position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:999px; background:#fff; transition:.15s; }
+  .var-card { transition:.15s; }
+  .var-card:hover { border-color: color-mix(in oklch, var(--primary) 35%, transparent); }
+  .num { width:20px; height:20px; border-radius:6px; background: color-mix(in oklch, var(--primary) 14%, transparent); color:var(--primary); display:grid; place-items:center; font-size:11px; font-weight:800; }
+  .var-text { font-size:12.5px; line-height:1.6; white-space:pre-line; color: color-mix(in oklch, var(--foreground) 88%, transparent); }
+</style>
+</body>
+</html>
