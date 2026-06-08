@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Toggle } from "@/components/ui/toggle";
 import { LinkedInMark } from "@/components/shared/linkedin-mark";
+import { ComingSoon } from "@/components/shared/coming-soon";
 
 const TEMPLATES = [
   { id: "quote", label: "Quote Card", icon: Quote, active: true },
@@ -97,11 +99,13 @@ export default function VisualStudioPage() {
         {TEMPLATES.map((template) => (
           <button
             key={template.id}
-            onClick={() => setSelectedTemplate(template.id)}
-            className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${
+            onClick={() => template.active && setSelectedTemplate(template.id)}
+            className={`flex items-center gap-3 p-4 rounded-xl border transition-all relative ${
               selectedTemplate === template.id
                 ? "border-primary bg-primary/5 shadow-lg shadow-primary/10"
-                : "border-border/50 bg-card/80 hover:border-border"
+                : template.active
+                  ? "border-border/50 bg-card/80 hover:border-border"
+                  : "border-border/30 bg-card/40 opacity-60 cursor-not-allowed"
             }`}
           >
             <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
@@ -111,11 +115,18 @@ export default function VisualStudioPage() {
                 selectedTemplate === template.id ? "text-white" : "text-muted-foreground"
               }`} />
             </div>
-            <span className={`text-sm font-medium ${
-              selectedTemplate === template.id ? "text-primary" : "text-foreground"
-            }`}>
-              {template.label}
-            </span>
+            <div className="flex flex-col items-start">
+              <span className={`text-sm font-medium ${
+                selectedTemplate === template.id ? "text-primary" : "text-foreground"
+              }`}>
+                {template.label}
+              </span>
+              {!template.active && (
+                <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4 mt-0.5 text-amber border-amber/30 bg-amber/10">
+                  Coming Soon
+                </Badge>
+              )}
+            </div>
           </button>
         ))}
       </div>

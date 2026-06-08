@@ -8,7 +8,5 @@ export interface CalendarQueryParams {
 
 export const calendarApi = {
   listEvents: (params?: CalendarQueryParams) =>
-    apiClient.get<Post[]>("/calendar/events", { params }),
-  reschedule: (postId: string, scheduledFor: string) =>
-    apiClient.put<Post>(`/calendar/events/${postId}`, { scheduledFor }),
+    apiClient.get<Post[]>("/calendar", { params }),
 };

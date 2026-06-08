@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BrainCircuit,
   CalendarClock,
-  CheckCircle2,
   DollarSign,
-  Key,
+  Info,
   Palette,
   Save,
   Settings,
   Shield,
+  SunMoon,
   Upload,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Card,
@@ -28,28 +29,70 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { LinkedInMark } from "@/components/shared/linkedin-mark";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { brandProfileApi } from "@/lib/api/brand-profile";
+import { linkedinApi, type LinkedInAccount } from "@/lib/api/linkedin";
+import { analyticsApi } from "@/lib/api/analytics";
 
-const usage = {
-  generations: { used: 245, limit: 500 },
-  cost: { used: 7.82, limit: 25 },
-};
+const AI_GENERATION_BUDGET = 500;
 
 export default function SettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [brandColor, setBrandColor] = useState("#6366f1");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [linkedin, setLinkedin] = useState<LinkedInAccount | null>(null);
+  const [aiCallCount, setAiCallCount] = useState<number | null>(null);
 
-  const handleSave = () => {
+  // Load real settings data from the backend.
+  useEffect(() => {
+    let active = true;
+
+    brandProfileApi
+      .get()
+      .then(({ data }) => {
+        if (!active) return;
+        if (data.brandColors?.[0]) setBrandColor(data.brandColors[0]);
+        if (data.logoUrl) setLogoUrl(data.logoUrl);
+      })
+      .catch(() => undefined);
+
+    linkedinApi
+      .getConnection()
+      .then(({ data }) => active && setLinkedin(data))
+      .catch(() => undefined);
+
+    analyticsApi
+      .summary()
+      .then(({ data }) => {
+        if (!active) return;
+        const usage = (data as { aiUsage?: unknown[] })?.aiUsage;
+        if (Array.isArray(usage)) setAiCallCount(usage.length);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSaveBrand = async () => {
     setIsSaving(true);
-    setTimeout(() => setIsSaving(false), 1200);
+    try {
+      await brandProfileApi.update({
+        brandColors: [brandColor],
+        logoUrl: logoUrl || undefined,
+      });
+      toast.success("Brand kit saved.");
+    } catch {
+      toast.error("Failed to save. Is the backend running?");
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  const aiUsagePct =
+    aiCallCount === null ? 0 : Math.min(100, (aiCallCount / AI_GENERATION_BUDGET) * 100);
 
   return (
     <div className="p-6 lg:p-8 space-y-8 max-w-5xl mx-auto">
@@ -60,21 +103,17 @@ export default function SettingsPage() {
             Settings
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage LinkedIn publishing, AI configuration, and brand controls
+            Appearance, LinkedIn publishing, AI configuration, and brand controls
           </p>
         </div>
-        <Button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="gradient-primary border-0 text-white"
-        >
-          <Save className="mr-2 h-4 w-4" />
-          {isSaving ? "Saving..." : "Save Changes"}
-        </Button>
       </div>
 
-      <Tabs defaultValue="linkedin" className="w-full">
-        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-card p-1 sm:grid-cols-4">
+      <Tabs defaultValue="appearance" className="w-full">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-card p-1 sm:grid-cols-4 lg:grid-cols-5">
+          <TabsTrigger value="appearance" className="gap-2 text-xs sm:text-sm">
+            <SunMoon className="h-4 w-4" />
+            Appearance
+          </TabsTrigger>
           <TabsTrigger value="linkedin" className="gap-2 text-xs sm:text-sm">
             <Shield className="h-4 w-4" />
             LinkedIn
@@ -93,124 +132,121 @@ export default function SettingsPage() {
           </TabsTrigger>
         </TabsList>
 
+        {/* ─── Appearance ─── */}
+        <TabsContent value="appearance" className="mt-6 space-y-6">
+          <Card className="border-border/50 bg-card/80">
+            <CardHeader>
+              <CardTitle className="text-lg">Theme</CardTitle>
+              <CardDescription>
+                Choose Light, Dark, or follow your system preference.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between">
+              <div>
+                <Label>Color theme</Label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  System matches your OS appearance automatically.
+                </p>
+              </div>
+              <ThemeToggle variant="full" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ─── LinkedIn ─── */}
         <TabsContent value="linkedin" className="mt-6 space-y-6">
           <Card className="border-border/50 bg-card/80">
             <CardHeader>
               <CardTitle className="text-lg">LinkedIn Connection</CardTitle>
               <CardDescription>
-                OAuth connection used for scheduling and manual publishing.
+                How drafts reach LinkedIn. Direct API publishing arrives in a
+                later phase.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="flex items-center justify-between rounded-xl border border-emerald/20 bg-emerald/5 p-4">
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-amber/20 bg-amber/5 p-4">
                 <div className="flex items-center gap-4">
                   <LinkedInMark className="h-10 w-10 text-base" />
                   <div>
-                    <p className="text-sm font-medium">Connected as Anup S.</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-emerald">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Token healthy, expires in 23 days
+                    <p className="text-sm font-medium">
+                      Manual publishing mode (Phase 1)
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {linkedin?.message ??
+                        "Copy your finished post and publish it on LinkedIn yourself, then mark it as published."}
                     </p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="text-rose hover:text-rose">
-                  Disconnect
+                <Button variant="outline" size="sm" disabled>
+                  Connect
                 </Button>
               </div>
               <div className="flex items-center justify-between">
                 <div>
                   <Label>Require confirmation before publish</Label>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    The app can schedule drafts, but final publishing stays user-controlled.
+                    The app can schedule drafts, but final publishing stays
+                    user-controlled.
                   </p>
                 </div>
-                <Switch defaultChecked />
+                <Switch defaultChecked disabled />
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
+        {/* ─── AI Provider ─── */}
         <TabsContent value="ai" className="mt-6 space-y-6">
           <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
             <Card className="border-border/50 bg-card/80">
               <CardHeader>
                 <CardTitle className="text-lg">Provider Configuration</CardTitle>
                 <CardDescription>
-                  Select the model provider and optional personal API key.
+                  The active model provider is configured on the server.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Provider</Label>
-                  <Select defaultValue="openai">
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="openai">OpenAI</SelectItem>
-                      <SelectItem value="anthropic">Anthropic</SelectItem>
-                      <SelectItem value="gemini">Gemini</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/50 p-3">
+                  <span className="text-sm">Active provider</span>
+                  <span className="text-sm font-medium">Google Gemini</span>
                 </div>
-                <div className="space-y-2">
-                  <Label>Default Model</Label>
-                  <Select defaultValue="gpt-4.1-mini">
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="gpt-4.1-mini">GPT-4.1 mini</SelectItem>
-                      <SelectItem value="gpt-4.1">GPT-4.1</SelectItem>
-                      <SelectItem value="o4-mini">o4-mini</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/50 p-3">
+                  <span className="text-sm">Model</span>
+                  <span className="text-sm font-medium">gemini-2.5-flash</span>
                 </div>
-                <div className="space-y-2">
-                  <Label>API Key</Label>
-                  <div className="flex gap-2">
-                    <Input type="password" placeholder="Use system key" />
-                    <Button variant="outline">
-                      <Key className="mr-2 h-4 w-4" />
-                      Save Key
-                    </Button>
-                  </div>
+                <div className="flex items-start gap-3 rounded-lg bg-primary/5 border border-primary/10 p-3">
+                  <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                  <p className="text-xs text-muted-foreground">
+                    The API key lives in the backend{" "}
+                    <code className="text-foreground">.env</code> file. In-app
+                    provider switching and personal keys are planned for a later
+                    phase.
+                  </p>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="border-border/50 bg-card/80">
               <CardHeader>
-                <CardTitle className="text-lg">Usage & Cost</CardTitle>
-                <CardDescription>Current month usage controls.</CardDescription>
+                <CardTitle className="text-lg">Usage</CardTitle>
+                <CardDescription>AI calls recorded this workspace.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span>AI generations</span>
                     <span className="font-medium">
-                      {usage.generations.used} / {usage.generations.limit}
+                      {aiCallCount === null ? "—" : aiCallCount} /{" "}
+                      {AI_GENERATION_BUDGET}
                     </span>
                   </div>
-                  <Progress
-                    value={(usage.generations.used / usage.generations.limit) * 100}
-                    className="h-2"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span>Estimated cost</span>
-                    <span className="font-medium">
-                      ${usage.cost.used.toFixed(2)} / ${usage.cost.limit}
-                    </span>
-                  </div>
-                  <Progress value={(usage.cost.used / usage.cost.limit) * 100} className="h-2" />
+                  <Progress value={aiUsagePct} className="h-2" />
                 </div>
                 <Separator />
                 <div className="flex items-center gap-3 rounded-lg bg-background/50 p-3">
                   <DollarSign className="h-4 w-4 text-emerald" />
                   <p className="text-xs text-muted-foreground">
-                    Cost guardrails pause generation at the monthly limit.
+                    Token usage is logged per request for cost tracking.
                   </p>
                 </div>
               </CardContent>
@@ -218,6 +254,7 @@ export default function SettingsPage() {
           </div>
         </TabsContent>
 
+        {/* ─── Brand Kit ─── */}
         <TabsContent value="brand" className="mt-6 space-y-6">
           <Card className="border-border/50 bg-card/80">
             <CardHeader>
@@ -236,30 +273,45 @@ export default function SettingsPage() {
                     onChange={(event) => setBrandColor(event.target.value)}
                     className="h-9 w-9 rounded-md border border-border/50 bg-transparent"
                   />
-                  <Input value={brandColor} onChange={(event) => setBrandColor(event.target.value)} />
+                  <Input
+                    value={brandColor}
+                    onChange={(event) => setBrandColor(event.target.value)}
+                  />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Logo</Label>
-                <Button variant="outline" className="w-full justify-start">
+                <Label>Logo URL</Label>
+                <Button variant="outline" className="w-full justify-start" disabled>
                   <Upload className="mr-2 h-4 w-4" />
-                  Upload Logo
+                  Upload (coming soon)
                 </Button>
+                <Input
+                  value={logoUrl}
+                  onChange={(event) => setLogoUrl(event.target.value)}
+                  placeholder="https://…/logo.png"
+                />
               </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label>Visual Footer Text</Label>
-                <Input defaultValue="LinkedIn AI Studio" />
+              <div className="sm:col-span-2">
+                <Button
+                  onClick={handleSaveBrand}
+                  disabled={isSaving}
+                  className="gradient-primary border-0 text-white"
+                >
+                  <Save className="mr-2 h-4 w-4" />
+                  {isSaving ? "Saving..." : "Save Brand Kit"}
+                </Button>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
+        {/* ─── Publishing ─── */}
         <TabsContent value="publishing" className="mt-6 space-y-6">
           <Card className="border-border/50 bg-card/80">
             <CardHeader>
               <CardTitle className="text-lg">Publishing Defaults</CardTitle>
               <CardDescription>
-                Defaults for scheduling windows, reminders, and approval.
+                Preferences for scheduling and reminders.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -270,27 +322,15 @@ export default function SettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Timezone</Label>
-                  <Select defaultValue="asia/kolkata">
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="asia/kolkata">India Standard Time</SelectItem>
-                      <SelectItem value="america/new_york">Eastern Time</SelectItem>
-                      <SelectItem value="europe/london">London</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Input defaultValue="Asia/Kolkata" />
                 </div>
               </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label>Send reminder before scheduled post</Label>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Reminder appears 30 minutes before the planned publish time.
-                  </p>
-                </div>
-                <Switch defaultChecked />
+              <div className="flex items-start gap-3 rounded-lg bg-primary/5 border border-primary/10 p-3">
+                <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <p className="text-xs text-muted-foreground">
+                  Publishing preferences are display-only in Phase 1 — automated
+                  reminders and scheduled-publish workers are planned next.
+                </p>
               </div>
             </CardContent>
           </Card>

@@ -12,6 +12,7 @@ import {
   PenLine,
   RotateCcw,
   Star,
+  AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -37,42 +38,17 @@ import {
   generatePostSchema,
   type GeneratePostFormValues,
 } from "@/lib/validators/generate.schema";
-
-// Mock generated variations
-const MOCK_VARIATIONS: PostVariation[] = [
-  {
-    id: "v1",
-    postId: "gen-1",
-    label: "Direct & Bold",
-    content:
-      "🚀 Stop waiting for the perfect moment to build.\n\nI started building LinkedIn AI Studio with zero users, zero funding, and zero certainty it would work.\n\nHere's what I learned:\n\n→ Perfection is the enemy of progress\n→ Your first version will embarrass you (and that's fine)\n→ Real feedback beats imagined scenarios\n→ Ship weekly, not yearly\n\nThe best time to start was yesterday. The second best time is now.\n\nWhat are you building? 👇",
-    metadata: { score: 92 },
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "v2",
-    postId: "gen-1",
-    label: "Storytelling",
-    content:
-      '6 months ago, I had an idea.\n\nA tool that helps professionals create LinkedIn content in 5 minutes, not 5 hours.\n\nEveryone said "the market is crowded."\n\nBut I noticed something:\n\n→ Most tools generate generic content\n→ None truly understood personal voice\n→ AI-powered doesn\'t mean AI-controlled\n\nSo I built LinkedIn AI Studio.\n\nToday, it generates personalized content using your own knowledge base, not templates.\n\nThe lesson? Sometimes the best ideas come from problems nobody else notices.',
-    metadata: { score: 88 },
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "v3",
-    postId: "gen-1",
-    label: "Educational",
-    content:
-      "📚 How to build a personal AI content workflow (step by step)\n\n1️⃣ Define your content pillars (3-5 topics)\n2️⃣ Create a knowledge base from your expertise\n3️⃣ Use AI to generate drafts, not final posts\n4️⃣ Edit ruthlessly — your voice matters more than speed\n5️⃣ Schedule consistently — 3x/week beats 10x/month\n\nI built a tool that automates steps 2-5.\n\nBut step 1? That's all you.\n\nWhat are your content pillars? Share below 👇",
-    metadata: { score: 85 },
-    createdAt: new Date().toISOString(),
-  },
-];
+import { aiApi } from "@/lib/api/ai";
+import { postsApi } from "@/lib/api/posts";
+import { toast } from "sonner";
 
 export default function GeneratePage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [variations, setVariations] = useState<PostVariation[]>([]);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
+
   const form = useForm<GeneratePostFormValues>({
     resolver: zodResolver(generatePostSchema),
     mode: "onChange",
@@ -100,16 +76,55 @@ export default function GeneratePage() {
 
   const handleGenerate = async (values: GeneratePostFormValues) => {
     setIsGenerating(true);
-    // Simulate API call delay
-    setTimeout(() => {
-      setVariations(MOCK_VARIATIONS.slice(0, values.variationCount));
-      setIsGenerating(false);
+    setError(null);
+    try {
+      const response = await aiApi.generatePost({
+        input: values.input,
+        format: values.format,
+        tone: values.tone,
+        variationCount: values.variationCount,
+        useKnowledgeBase: values.useKnowledgeBase,
+      });
+      setVariations(response.data.variations);
       setHasGenerated(true);
-    }, 2500);
+      toast.success(`Generated ${response.data.variations.length} variation(s)`);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+            ? String((err as { message: unknown }).message)
+            : "Failed to generate post. Ensure the backend is running and AI provider is configured.";
+      setError(message);
+      toast.error("Generation failed", { description: message });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleSaveAsDraft = async (variation: PostVariation) => {
+    setSavingIds((prev) => new Set(prev).add(variation.id));
+    try {
+      await postsApi.create({
+        title: variation.label || "AI Generated Draft",
+        format: format as PostFormat,
+        tone: tone as Tone,
+        content: variation.content,
+      });
+      toast.success("Saved as draft!");
+    } catch {
+      toast.error("Failed to save draft");
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(variation.id);
+        return next;
+      });
+    }
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
       {/* ─── Header ─── */}
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
@@ -120,6 +135,19 @@ export default function GeneratePage() {
           Enter your idea and let AI create multiple post variations
         </p>
       </div>
+
+      {/* ─── Error Alert ─── */}
+      {error && (
+        <Card className="border-rose/30 bg-rose/5">
+          <CardContent className="flex items-center gap-3 p-4">
+            <AlertCircle className="h-5 w-5 text-rose shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-rose">Generation Error</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{error}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* ─── Input Section ─── */}
       <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
@@ -137,7 +165,7 @@ export default function GeneratePage() {
             />
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[11px] text-muted-foreground">
-                {input.length} characters - be specific for better results
+                {input.length} characters · Be specific for better results
               </p>
               {form.formState.errors.input && (
                 <p className="text-[11px] font-medium text-rose">
@@ -272,7 +300,7 @@ export default function GeneratePage() {
           {/* Generate Button */}
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">
-              Estimated cost: ~$0.01 per generation
+              Powered by AI · Results depend on backend configuration
             </p>
             <Button
               onClick={form.handleSubmit(handleGenerate)}
@@ -349,6 +377,7 @@ export default function GeneratePage() {
                     typeof variation.metadata?.score === "number"
                       ? variation.metadata.score
                       : null;
+                  const isSaving = savingIds.has(variation.id);
 
                   return (
                     <Card
@@ -361,7 +390,7 @@ export default function GeneratePage() {
                             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-primary/10 text-primary text-[10px] font-bold">
                               {index + 1}
                             </span>
-                            {variation.label}
+                            {variation.label || `Variation ${index + 1}`}
                           </CardTitle>
                           {score !== null && (
                             <Badge
@@ -394,9 +423,15 @@ export default function GeneratePage() {
                           <Button
                             size="sm"
                             className="h-8 text-xs flex-1 gradient-primary text-white border-0"
+                            onClick={() => handleSaveAsDraft(variation)}
+                            disabled={isSaving}
                           >
-                            <Save className="mr-1.5 h-3 w-3" />
-                            Save as Draft
+                            {isSaving ? (
+                              <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                            ) : (
+                              <Save className="mr-1.5 h-3 w-3" />
+                            )}
+                            {isSaving ? "Saving..." : "Save as Draft"}
                           </Button>
                         </div>
                       </CardContent>

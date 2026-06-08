@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -6,6 +6,8 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { MobileTopBar } from "@/components/layout/mobile-top-bar";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -20,6 +22,12 @@ export const metadata: Metadata = {
   keywords: ["LinkedIn", "AI", "content creation", "scheduling", "publishing"],
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,13 +40,23 @@ export default function RootLayout({
           <TooltipProvider delay={200}>
             <SidebarProvider>
               <div className="flex h-full w-full">
-                <AppSidebar />
-                <main className="flex-1 overflow-y-auto">
-                  {children}
-                </main>
+                {/* Desktop sidebar — hidden on mobile */}
+                <div className="hidden md:block">
+                  <AppSidebar />
+                </div>
+                <div className="flex flex-1 flex-col overflow-hidden">
+                  <MobileTopBar />
+                  <main className="flex-1 overflow-y-auto pb-20 md:pb-0">
+                    {children}
+                  </main>
+                </div>
               </div>
             </SidebarProvider>
           </TooltipProvider>
+
+          {/* Mobile bottom nav — visible only on small screens */}
+          <MobileBottomNav />
+
           <Toaster richColors position="bottom-right" />
         </ThemeProvider>
       </body>

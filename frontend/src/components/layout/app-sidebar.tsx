@@ -30,6 +30,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { LinkedInMark } from "@/components/shared/linkedin-mark";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const ICON_MAP = {
   LayoutDashboard,
@@ -153,6 +154,16 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+
+        {/* Theme switcher — Light / Dark / System */}
+        <div className="mt-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+          <span className="group-data-[collapsible=icon]:hidden">
+            <ThemeToggle variant="full" />
+          </span>
+          <span className="hidden group-data-[collapsible=icon]:inline-flex">
+            <ThemeToggle variant="icon" />
+          </span>
+        </div>
 
         {/* Collapse toggle */}
         <Button

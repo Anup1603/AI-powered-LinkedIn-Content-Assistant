@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -12,6 +12,8 @@ import {
   Clock,
   TrendingUp,
   Zap,
+  AlertCircle,
+  Plus,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,94 +22,26 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STATUS_CONFIG, FORMAT_LABELS } from "@/lib/constants";
 import type { Post, PostStatus, PostFormat } from "@/lib/constants";
-
-// ─── Mock data for the MVP (replaced by API calls later) ───
-const MOCK_STATS = {
-  draftsReady: 3,
-  scheduledThisWeek: 5,
-  publishedThisMonth: 12,
-};
-
-const MOCK_RECENT_DRAFTS: Post[] = [
-  {
-    id: "1",
-    userId: "user-1",
-    title: "Why AI won't replace developers — it'll make them 10x faster",
-    format: "THOUGHT_LEADERSHIP" as PostFormat,
-    tone: "FOUNDER",
-    status: "DRAFT" as PostStatus,
-    content: "The debate about AI replacing developers misses the point entirely...",
-    scheduledFor: null,
-    publishedAt: null,
-    linkedinPostUrn: null,
-    createdAt: "2026-06-07T17:30:00.000Z",
-    updatedAt: "2026-06-07T17:30:00.000Z",
-  },
-  {
-    id: "2",
-    userId: "user-1",
-    title: "5 lessons from building a content platform in 2026",
-    format: "STORYTELLING" as PostFormat,
-    tone: "CASUAL",
-    status: "SCHEDULED" as PostStatus,
-    content: "When I started building this platform, I thought it would take a week...",
-    scheduledFor: "2026-06-08T04:00:00.000Z",
-    publishedAt: null,
-    linkedinPostUrn: null,
-    createdAt: "2026-06-07T14:30:00.000Z",
-    updatedAt: "2026-06-07T18:30:00.000Z",
-  },
-  {
-    id: "3",
-    userId: "user-1",
-    title: "The hidden cost of not having a personal brand",
-    format: "EDUCATIONAL" as PostFormat,
-    tone: "PROFESSIONAL",
-    status: "DRAFT" as PostStatus,
-    content: "Most professionals underestimate the ROI of consistent LinkedIn presence...",
-    scheduledFor: null,
-    publishedAt: null,
-    linkedinPostUrn: null,
-    createdAt: "2026-06-07T11:30:00.000Z",
-    updatedAt: "2026-06-07T15:30:00.000Z",
-  },
-];
-
-const MOCK_UPCOMING = [
-  {
-    id: "u1",
-    title: "Founder lesson: Why I chose NestJS over Express",
-    dateLabel: "Mon, Jun 8",
-    timeLabel: "9:30 AM",
-    format: "STORYTELLING" as PostFormat,
-    status: "SCHEDULED" as PostStatus,
-  },
-  {
-    id: "u2",
-    title: "Educational carousel: AI tools for LinkedIn creators",
-    dateLabel: "Wed, Jun 10",
-    timeLabel: "8:00 AM",
-    format: "EDUCATIONAL" as PostFormat,
-    status: "SCHEDULED" as PostStatus,
-  },
-  {
-    id: "u3",
-    title: "Announcing LinkedIn AI Studio beta launch",
-    dateLabel: "Fri, Jun 12",
-    timeLabel: "11:00 AM",
-    format: "ANNOUNCEMENT" as PostFormat,
-    status: "DRAFT" as PostStatus,
-  },
-];
+import { postsApi } from "@/lib/api/posts";
 
 function formatRelativeTime(dateStr: string) {
-  const labels: Record<string, string> = {
-    "2026-06-07T17:30:00.000Z": "2h ago",
-    "2026-06-07T18:30:00.000Z": "1h ago",
-    "2026-06-07T15:30:00.000Z": "4h ago",
-  };
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays}d ago`;
+}
 
-  return labels[dateStr] ?? "Recently";
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 // ─── Stat Card Component ───
@@ -198,11 +132,90 @@ function DraftCard({ post }: { post: Post }) {
 
 // ─── Main Dashboard Page ───
 export default function DashboardPage() {
-  const [isLoading] = useState(false);
-  const greeting = "Good evening";
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchPosts() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await postsApi.list();
+        if (isMounted) setPosts(response.data);
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not connect to the backend. Make sure the server is running."
+          );
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+    fetchPosts();
+    return () => { isMounted = false; };
+  }, []);
+
+  const stats = useMemo(() => {
+    const drafts = posts.filter((p) => p.status === "DRAFT").length;
+    const now = new Date();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    weekStart.setHours(0, 0, 0, 0);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 7);
+
+    const scheduled = posts.filter(
+      (p) =>
+        p.status === "SCHEDULED" &&
+        p.scheduledFor &&
+        new Date(p.scheduledFor) >= weekStart &&
+        new Date(p.scheduledFor) < weekEnd
+    ).length;
+
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const published = posts.filter(
+      (p) =>
+        p.status === "PUBLISHED" &&
+        p.publishedAt &&
+        new Date(p.publishedAt) >= monthStart
+    ).length;
+
+    return { drafts, scheduled, published };
+  }, [posts]);
+
+  const recentDrafts = useMemo(
+    () =>
+      posts
+        .filter((p) => p.status === "DRAFT" || p.status === "SCHEDULED")
+        .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+        .slice(0, 5),
+    [posts]
+  );
+
+  const upcomingPosts = useMemo(
+    () =>
+      posts
+        .filter((p) => p.status === "SCHEDULED" && p.scheduledFor)
+        .sort(
+          (a, b) =>
+            new Date(a.scheduledFor!).getTime() - new Date(b.scheduledFor!).getTime()
+        )
+        .slice(0, 5),
+    [posts]
+  );
+
+  // Computed on the client only — the local hour differs from the server's,
+  // so deriving it during render would cause a hydration mismatch.
+  const [greeting, setGreeting] = useState("Welcome back");
+  useEffect(() => setGreeting(getGreeting()), []);
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto">
       {/* ─── Header ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
@@ -239,6 +252,19 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* ─── Error Alert ─── */}
+      {error && (
+        <Card className="border-rose/30 bg-rose/5">
+          <CardContent className="flex items-center gap-3 p-4">
+            <AlertCircle className="h-5 w-5 text-rose shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-rose">Connection Error</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{error}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* ─── Stats Row ─── */}
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-3">
@@ -250,23 +276,21 @@ export default function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-3">
           <StatCard
             title="Drafts Ready"
-            value={MOCK_STATS.draftsReady}
+            value={stats.drafts}
             icon={FileText}
             accent="bg-amber/15 text-amber"
-            trend="+2 this week"
           />
           <StatCard
             title="Scheduled This Week"
-            value={MOCK_STATS.scheduledThisWeek}
+            value={stats.scheduled}
             icon={CalendarClock}
             accent="bg-indigo/15 text-indigo"
           />
           <StatCard
             title="Published This Month"
-            value={MOCK_STATS.publishedThisMonth}
+            value={stats.published}
             icon={CheckCircle2}
             accent="bg-emerald/15 text-emerald"
-            trend="+8% vs last month"
           />
         </div>
       )}
@@ -292,10 +316,35 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-3">
-            {isLoading
-              ? [1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)
-              : MOCK_RECENT_DRAFTS.map((post) => <DraftCard key={post.id} post={post} />)
-            }
+            {isLoading ? (
+              [1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)
+            ) : recentDrafts.length > 0 ? (
+              recentDrafts.map((post) => <DraftCard key={post.id} post={post} />)
+            ) : (
+              <Card className="border-dashed border-border/50 bg-card/40">
+                <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 mb-3">
+                    <Plus className="h-6 w-6 text-primary" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-foreground mb-1">
+                    No posts yet
+                  </h3>
+                  <p className="text-xs text-muted-foreground max-w-xs mb-3">
+                    Generate your first AI-powered LinkedIn post to get started
+                  </p>
+                  <Link
+                    href="/generate"
+                    className={buttonVariants({
+                      size: "sm",
+                      className: "gradient-primary text-white border-0",
+                    })}
+                  >
+                    <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                    Generate Post
+                  </Link>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
 
@@ -319,45 +368,67 @@ export default function DashboardPage() {
           </div>
           <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
             <CardContent className="p-0">
-              {MOCK_UPCOMING.map((item, index) => {
-                const statusConfig = STATUS_CONFIG[item.status];
-                return (
-                  <div key={item.id}>
-                    <Link
-                      href={`/editor/${item.id}`}
-                      className="flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors group"
-                    >
-                      <div className="flex flex-col items-center shrink-0 min-w-[52px]">
-                        <span className="text-[10px] font-semibold uppercase text-muted-foreground">
-                          {item.dateLabel}
-                        </span>
-                        <span className="text-xs font-medium text-foreground">
-                          {item.timeLabel}
-                        </span>
-                      </div>
-                      <Separator orientation="vertical" className="h-10" />
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <p className="text-sm font-medium text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-                          {item.title}
-                        </p>
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="text-[10px]">
-                            {FORMAT_LABELS[item.format]}
-                          </Badge>
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] border-0 ${statusConfig.color}`}
-                          >
-                            {statusConfig.label}
-                          </Badge>
+              {isLoading ? (
+                <div className="p-4 space-y-3">
+                  {[1, 2, 3].map((i) => <Skeleton key={i} className="h-14 rounded-lg" />)}
+                </div>
+              ) : upcomingPosts.length > 0 ? (
+                upcomingPosts.map((post, index) => {
+                  const statusConfig = STATUS_CONFIG[post.status];
+                  const schedDate = new Date(post.scheduledFor!);
+                  return (
+                    <div key={post.id}>
+                      <Link
+                        href={`/editor/${post.id}`}
+                        className="flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors group"
+                      >
+                        <div className="flex flex-col items-center shrink-0 min-w-[52px]">
+                          <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+                            {schedDate.toLocaleDateString("en-US", {
+                              weekday: "short",
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </span>
+                          <span className="text-xs font-medium text-foreground">
+                            {schedDate.toLocaleTimeString("en-US", {
+                              hour: "numeric",
+                              minute: "2-digit",
+                              hour12: true,
+                            })}
+                          </span>
                         </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                    </Link>
-                    {index < MOCK_UPCOMING.length - 1 && <Separator />}
-                  </div>
-                );
-              })}
+                        <Separator orientation="vertical" className="h-10" />
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <p className="text-sm font-medium text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                            {post.title || "Untitled Post"}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="secondary" className="text-[10px]">
+                              {FORMAT_LABELS[post.format]}
+                            </Badge>
+                            <Badge
+                              variant="outline"
+                              className={`text-[10px] border-0 ${statusConfig.color}`}
+                            >
+                              {statusConfig.label}
+                            </Badge>
+                          </div>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                      </Link>
+                      {index < upcomingPosts.length - 1 && <Separator />}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="flex flex-col items-center justify-center py-10 text-center">
+                  <CalendarClock className="h-8 w-8 text-muted-foreground/40 mb-2" />
+                  <p className="text-xs text-muted-foreground">
+                    No scheduled posts yet
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

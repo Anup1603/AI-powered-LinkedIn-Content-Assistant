@@ -9,13 +9,14 @@ export interface RewriteRequest {
 }
 
 export interface RewriteResponse {
-  text: string;
+  rewrittenText: string;
+  notes?: string[];
   usage: {
     provider: string;
     model: string;
-    inputTokens: number;
-    outputTokens: number;
-    estimatedCostUsd: number;
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
   };
 }
 

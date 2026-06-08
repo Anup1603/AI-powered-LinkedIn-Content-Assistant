@@ -1,17 +1,12 @@
 import apiClient from "./client";
-import type { ManualMetric } from "@/lib/constants";
-
-export interface UpsertManualMetricDto {
-  postId: string;
-  impressions?: number;
-  likes?: number;
-  comments?: number;
-  reposts?: number;
-  notes?: string;
-}
 
 export const analyticsApi = {
-  listMetrics: () => apiClient.get<ManualMetric[]>("/analytics/manual-metrics"),
-  upsertMetric: (data: UpsertManualMetricDto) =>
-    apiClient.post<ManualMetric>("/analytics/manual-metrics", data),
+  summary: () => apiClient.get("/analytics/summary"),
+  createManualMetric: (postId: string, data: {
+    impressions?: number;
+    likes?: number;
+    comments?: number;
+    reposts?: number;
+    notes?: string;
+  }) => apiClient.post(`/posts/${postId}/manual-metrics`, data),
 };
