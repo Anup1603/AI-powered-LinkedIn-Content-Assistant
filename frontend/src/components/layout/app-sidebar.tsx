@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Sparkles,
+  LayoutList,
   PenLine,
   CalendarDays,
   BookOpen,
@@ -34,7 +34,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const ICON_MAP = {
   LayoutDashboard,
-  Sparkles,
+  LayoutList,
   PenLine,
   CalendarDays,
   BookOpen,
@@ -48,7 +48,7 @@ const NAV_SECTIONS = [
     label: "Content",
     items: [
       { title: "Dashboard", href: "/dashboard", icon: "LayoutDashboard" as const },
-      { title: "Generate", href: "/generate", icon: "Sparkles" as const },
+      { title: "Posts", href: "/posts", icon: "LayoutList" as const },
       { title: "Editor", href: "/editor", icon: "PenLine" as const },
       { title: "Calendar", href: "/calendar", icon: "CalendarDays" as const },
     ],

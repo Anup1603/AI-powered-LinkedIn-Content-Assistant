@@ -36,6 +36,7 @@ export class PostsService {
 
   async findAll(query: PostQueryDto) {
     const owner = await this.ownerService.getOwner();
+    await this.sweepDueScheduled(owner.id);
     const where: Prisma.PostWhereInput = {
       userId: owner.id,
       status: query.status,
@@ -57,6 +58,8 @@ export class PostsService {
   }
 
   async findOne(id: string) {
+    await this.sweepOneIfDue(id);
+
     const post = await this.prisma.post.findUnique({
       where: { id },
       include: this.include,
@@ -72,10 +75,18 @@ export class PostsService {
   async update(id: string, dto: UpdatePostDto) {
     await this.findOne(id);
 
+    // Moving a post back to Draft clears its schedule/publish state so it does
+    // not linger on the calendar or get re-published by the due sweep.
+    const revertToDraft = dto.status === PostStatus.DRAFT;
+    if (revertToDraft) {
+      await this.prisma.schedule.deleteMany({ where: { postId: id } });
+    }
+
     return this.prisma.post.update({
       where: { id },
       data: {
         ...dto,
+        ...(revertToDraft ? { scheduledFor: null, publishedAt: null } : {}),
         versions: dto.content
           ? {
               create: {
@@ -179,6 +190,71 @@ export class PostsService {
       },
       include: this.include,
     });
+  }
+
+  // Flip every owner post whose scheduled time has passed to PUBLISHED. Phase 1
+  // has no publishing cron, so this runs lazily whenever posts are listed.
+  private async sweepDueScheduled(userId: string) {
+    const now = new Date();
+    const due = await this.prisma.post.findMany({
+      where: {
+        userId,
+        status: PostStatus.SCHEDULED,
+        scheduledFor: { lte: now },
+      },
+      select: { id: true, scheduledFor: true },
+    });
+
+    if (due.length === 0) {
+      return;
+    }
+
+    await this.prisma.$transaction(
+      due.flatMap((post) => [
+        this.prisma.post.update({
+          where: { id: post.id },
+          data: {
+            status: PostStatus.PUBLISHED,
+            publishedAt: post.scheduledFor ?? now,
+          },
+        }),
+        this.prisma.schedule.updateMany({
+          where: { postId: post.id },
+          data: { status: ScheduleStatus.COMPLETED },
+        }),
+      ]),
+    );
+  }
+
+  // Single-post variant used when loading one post directly (e.g. the editor).
+  private async sweepOneIfDue(id: string) {
+    const post = await this.prisma.post.findUnique({
+      where: { id },
+      select: { status: true, scheduledFor: true },
+    });
+
+    if (
+      !post ||
+      post.status !== PostStatus.SCHEDULED ||
+      !post.scheduledFor ||
+      post.scheduledFor > new Date()
+    ) {
+      return;
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.post.update({
+        where: { id },
+        data: {
+          status: PostStatus.PUBLISHED,
+          publishedAt: post.scheduledFor,
+        },
+      }),
+      this.prisma.schedule.updateMany({
+        where: { postId: id },
+        data: { status: ScheduleStatus.COMPLETED },
+      }),
+    ]);
   }
 
   private readonly include = {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   Plus,
@@ -10,21 +11,17 @@ import {
   StickyNote,
   Edit,
   Trash2,
-  Eye,
   Loader2,
-  Upload,
   CheckCircle2,
   AlertCircle,
   Clock,
-  Save,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -89,21 +86,19 @@ export default function KnowledgeBasePage() {
   const [sources, setSources] = useState<KnowledgeSource[]>([]);
   const [profile, setProfile] = useState<BrandProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   // Add source form state
   const [newTitle, setNewTitle] = useState("");
   const [newType, setNewType] = useState<KnowledgeSourceType>("NOTES");
   const [newText, setNewText] = useState("");
   const [isAddingSource, setIsAddingSource] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
-  // Brand profile edit state
-  const [editHeadline, setEditHeadline] = useState("");
-  const [editAudience, setEditAudience] = useState("");
-  const [editPillars, setEditPillars] = useState("");
-  const [editVoiceRules, setEditVoiceRules] = useState("");
-  const [editAvoidRules, setEditAvoidRules] = useState("");
+  const resetAddForm = () => {
+    setNewTitle("");
+    setNewText("");
+    setNewType("NOTES");
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -117,13 +112,7 @@ export default function KnowledgeBasePage() {
         if (isMounted) {
           if (sourcesRes.status === "fulfilled") setSources(sourcesRes.value.data);
           if (profileRes.status === "fulfilled") {
-            const p = profileRes.value.data;
-            setProfile(p);
-            setEditHeadline(p.headline || "");
-            setEditAudience(p.audience || "");
-            setEditPillars((p.contentPillars || []).join(", "));
-            setEditVoiceRules(p.voiceRules || "");
-            setEditAvoidRules(p.avoidRules || "");
+            setProfile(profileRes.value.data);
           }
         }
       } finally {
@@ -144,8 +133,8 @@ export default function KnowledgeBasePage() {
         rawText: newText || undefined,
       });
       setSources((prev) => [res.data, ...prev]);
-      setNewTitle("");
-      setNewText("");
+      resetAddForm();
+      setAddOpen(false);
       toast.success("Knowledge source added");
     } catch {
       toast.error("Failed to add source");
@@ -174,26 +163,6 @@ export default function KnowledgeBasePage() {
     }
   };
 
-  const handleSaveProfile = async () => {
-    setIsSavingProfile(true);
-    try {
-      const res = await brandProfileApi.update({
-        headline: editHeadline,
-        audience: editAudience,
-        contentPillars: editPillars.split(",").map((s) => s.trim()).filter(Boolean),
-        voiceRules: editVoiceRules,
-        avoidRules: editAvoidRules,
-      });
-      setProfile(res.data);
-      setIsEditingProfile(false);
-      toast.success("Brand profile updated");
-    } catch {
-      toast.error("Failed to update profile");
-    } finally {
-      setIsSavingProfile(false);
-    }
-  };
-
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
       {/* ─── Header ─── */}
@@ -219,21 +188,17 @@ export default function KnowledgeBasePage() {
               </div>
               Brand Profile
             </CardTitle>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 text-xs"
-              onClick={() => {
-                if (isEditingProfile) {
-                  setIsEditingProfile(false);
-                } else {
-                  setIsEditingProfile(true);
-                }
-              }}
+            <Link
+              href="/settings/brand"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "h-8 text-xs",
+              })}
             >
               <Edit className="mr-1.5 h-3 w-3" />
-              {isEditingProfile ? "Cancel" : "Edit Profile"}
-            </Button>
+              Edit in Settings
+            </Link>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -242,42 +207,6 @@ export default function KnowledgeBasePage() {
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-1/2" />
-            </div>
-          ) : isEditingProfile ? (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label className="text-xs">Headline</Label>
-                  <Input value={editHeadline} onChange={(e) => setEditHeadline(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs">Target Audience</Label>
-                  <Input value={editAudience} onChange={(e) => setEditAudience(e.target.value)} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs">Content Pillars (comma-separated)</Label>
-                <Input value={editPillars} onChange={(e) => setEditPillars(e.target.value)} />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label className="text-xs">Voice Rules</Label>
-                  <Textarea value={editVoiceRules} onChange={(e) => setEditVoiceRules(e.target.value)} className="min-h-[80px]" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs">Avoid Rules</Label>
-                  <Textarea value={editAvoidRules} onChange={(e) => setEditAvoidRules(e.target.value)} className="min-h-[80px]" />
-                </div>
-              </div>
-              <Button
-                size="sm"
-                onClick={handleSaveProfile}
-                disabled={isSavingProfile}
-                className="gradient-primary text-white border-0"
-              >
-                {isSavingProfile ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <Save className="mr-1.5 h-3 w-3" />}
-                {isSavingProfile ? "Saving..." : "Save Profile"}
-              </Button>
             </div>
           ) : profile ? (
             <>
@@ -317,7 +246,7 @@ export default function KnowledgeBasePage() {
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">No brand profile found. Click Edit Profile to create one.</p>
+            <p className="text-sm text-muted-foreground">No brand profile yet. Use <span className="text-foreground">Edit in Settings</span> to create one.</p>
           )}
         </CardContent>
       </Card>
@@ -326,7 +255,13 @@ export default function KnowledgeBasePage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-foreground">Knowledge Sources</h2>
-          <Dialog>
+          <Dialog
+            open={addOpen}
+            onOpenChange={(open) => {
+              setAddOpen(open);
+              if (!open) resetAddForm();
+            }}
+          >
             <DialogTrigger
               render={
                 <Button size="sm" className="h-8 gradient-primary text-white border-0">

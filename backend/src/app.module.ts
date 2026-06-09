@@ -10,6 +10,7 @@ import { ContentModule } from './content/content.module';
 import { HealthModule } from './health/health.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
 import { LinkedinModule } from './linkedin/linkedin.module';
+import { UsersModule } from './users/users.module';
 import { VisualAssetsModule } from './visual-assets/visual-assets.module';
 
 @Module({
@@ -27,6 +28,7 @@ import { VisualAssetsModule } from './visual-assets/visual-assets.module';
     CalendarModule,
     VisualAssetsModule,
     LinkedinModule,
+    UsersModule,
     AnalyticsModule,
   ],
 })

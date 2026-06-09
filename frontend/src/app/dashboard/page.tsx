@@ -239,7 +239,7 @@ export default function DashboardPage() {
             Quick Publish
           </Link>
           <Link
-            href="/generate"
+            href="/posts?create=1"
             className={buttonVariants({
               size: "sm",
               className:
@@ -333,7 +333,7 @@ export default function DashboardPage() {
                     Generate your first AI-powered LinkedIn post to get started
                   </p>
                   <Link
-                    href="/generate"
+                    href="/posts?create=1"
                     className={buttonVariants({
                       size: "sm",
                       className: "gradient-primary text-white border-0",

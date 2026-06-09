@@ -13,11 +13,16 @@ const toneValues = Object.values(TONE) as [
 ];
 
 export const generatePostSchema = z.object({
+  // Topics/ideas are optional — leave empty and use "Suggest topics", or type
+  // your own (≥10 chars). The Generate action stays disabled while empty, so the
+  // backend (which requires a non-empty input) is never called with an empty value.
   input: z
     .string()
     .trim()
-    .min(10, "Add at least 10 characters so the generator has enough context.")
-    .max(6000, "Keep the prompt under 6,000 characters."),
+    .max(6000, "Keep the prompt under 6,000 characters.")
+    .refine((value) => value.length === 0 || value.length >= 10, {
+      message: "Add at least 10 characters, or pick a suggested topic.",
+    }),
   format: z.enum(postFormatValues),
   tone: z.enum(toneValues),
   variationCount: z.number().int().min(1).max(5),

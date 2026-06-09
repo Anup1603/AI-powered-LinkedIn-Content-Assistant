@@ -69,6 +69,7 @@ import type {
 import { postsApi } from "@/lib/api/posts";
 import { aiApi, type RewriteRequest } from "@/lib/api/ai";
 import { knowledgeApi } from "@/lib/api/knowledge";
+import { PostStatusControl } from "@/components/posts/post-status-control";
 
 const maxChars = 3000;
 
@@ -119,6 +120,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
   const [format, setFormat] = useState<PostFormat>("THOUGHT_LEADERSHIP");
   const [tone, setTone] = useState<Tone>("FOUNDER");
   const [status, setStatus] = useState<PostStatus>("DRAFT");
+  const [postScheduledFor, setPostScheduledFor] = useState<string | null>(null);
   const [versions, setVersions] = useState<PostVersion[]>([]);
 
   const [isCopied, setIsCopied] = useState(false);
@@ -164,6 +166,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
           setFormat(data.format);
           setTone(data.tone);
           setStatus(data.status);
+          setPostScheduledFor(data.scheduledFor ?? null);
           setVersions(
             ((data as unknown as { versions?: PostVersion[] }).versions ?? []).map(
               (v) => ({
@@ -289,6 +292,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
       const iso = new Date(scheduledFor).toISOString();
       const { data } = await postsApi.schedule(id, iso);
       setStatus(data.status);
+      setPostScheduledFor(data.scheduledFor ?? null);
       toast.success("Post scheduled. Publishing still needs your confirmation.");
     } catch {
       toast.error("Failed to schedule the post.");
@@ -351,12 +355,25 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <PenLine className="h-6 w-6 text-primary" />
             Post Editor
-            <Badge
-              variant="outline"
-              className={`ml-1 text-[10px] border-0 ${statusConfig.color}`}
-            >
-              {statusConfig.label}
-            </Badge>
+            {editingId ? (
+              <PostStatusControl
+                postId={editingId}
+                status={status}
+                scheduledFor={postScheduledFor}
+                align="start"
+                onChanged={(post) => {
+                  setStatus(post.status);
+                  setPostScheduledFor(post.scheduledFor ?? null);
+                }}
+              />
+            ) : (
+              <Badge
+                variant="outline"
+                className={`ml-1 text-[10px] border-0 ${statusConfig.color}`}
+              >
+                {statusConfig.label}
+              </Badge>
+            )}
           </h1>
           <p className="text-sm text-muted-foreground">
             {editingId

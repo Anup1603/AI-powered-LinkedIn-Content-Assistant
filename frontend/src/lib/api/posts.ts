@@ -40,6 +40,11 @@ export const postsApi = {
   schedule: (id: string, scheduledFor: string) =>
     apiClient.post<Post>(`/posts/${id}/schedule`, { scheduledFor }),
 
+  markManualPublished: (
+    id: string,
+    data: { manualPostUrl?: string; publishedAt?: string; notes?: string },
+  ) => apiClient.post<Post>(`/posts/${id}/mark-manual-published`, data),
+
   archive: (id: string) =>
     apiClient.post<Post>(`/posts/${id}/archive`),
 

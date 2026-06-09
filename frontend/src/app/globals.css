@@ -116,25 +116,25 @@
   --sidebar-ring: oklch(0.488 0.243 264.376);
 }
 
-/* ─── Dark Mode (Default for LinkedIn AI Studio) ─── */
+/* ─── Dark Mode (Dracula-inspired palette — default for LinkedIn AI Studio) ─── */
 .dark {
-  --background: oklch(0.13 0.005 260);
-  --foreground: oklch(0.94 0 0);
-  --card: oklch(0.17 0.008 260);
-  --card-foreground: oklch(0.94 0 0);
-  --popover: oklch(0.17 0.008 260);
-  --popover-foreground: oklch(0.94 0 0);
+  --background: #282a36; /* Dracula background (was near-black) */
+  --foreground: #f8f8f2; /* Dracula foreground */
+  --card: #343746;
+  --card-foreground: #f8f8f2;
+  --popover: #343746;
+  --popover-foreground: #f8f8f2;
   --primary: oklch(0.585 0.233 264.376);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.24 0.01 260);
-  --secondary-foreground: oklch(0.94 0 0);
-  --muted: oklch(0.22 0.008 260);
-  --muted-foreground: oklch(0.62 0 0);
-  --accent: oklch(0.24 0.01 260);
-  --accent-foreground: oklch(0.94 0 0);
+  --secondary: #343746;
+  --secondary-foreground: #f8f8f2;
+  --muted: #343746;
+  --muted-foreground: #969db9; /* readable secondary text (AA on #282a36) */
+  --accent: #3c3f51; /* hover/active fills */
+  --accent-foreground: #f8f8f2;
   --destructive: oklch(0.65 0.2 25);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.585 0.233 264.376);
 
   /* Custom brand tokens — dark */
@@ -148,8 +148,8 @@
   --emerald-foreground: oklch(0.13 0 0);
   --rose: oklch(0.65 0.2 25);
   --rose-foreground: oklch(0.985 0 0);
-  --surface: oklch(0.17 0.008 260);
-  --surface-elevated: oklch(0.21 0.01 260);
+  --surface: #2d2f3b;
+  --surface-elevated: #44475a; /* Dracula current-line — most elevated */
 
   /* Charts */
   --chart-1: oklch(0.585 0.233 264.376);
@@ -159,13 +159,13 @@
   --chart-5: oklch(0.65 0.2 25);
 
   /* Sidebar */
-  --sidebar: oklch(0.15 0.006 260);
-  --sidebar-foreground: oklch(0.94 0 0);
+  --sidebar: #21222c; /* Dracula darker background */
+  --sidebar-foreground: #f8f8f2;
   --sidebar-primary: oklch(0.585 0.233 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.94 0 0);
-  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-accent: #343746;
+  --sidebar-accent-foreground: #f8f8f2;
+  --sidebar-border: oklch(1 0 0 / 9%);
   --sidebar-ring: oklch(0.585 0.233 264.376);
 }
 
@@ -178,6 +178,21 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Interactive elements should always show a pointer cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  label[for],
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 
@@ -253,7 +268,18 @@
   background: var(--accent);
   color: var(--foreground);
   box-shadow: none;
+  padding: 1px 4px;
+  font-weight: 600;
+  cursor: pointer;
 }
+
+/* Status-colored calendar events (keys map to STATUS_EVENT_CLASS in constants.ts). */
+.fc .fc-event.fc-ev-amber { background: color-mix(in oklch, var(--amber) 16%, transparent); color: var(--amber); }
+.fc .fc-event.fc-ev-indigo { background: color-mix(in oklch, var(--indigo) 18%, transparent); color: var(--indigo); }
+.fc .fc-event.fc-ev-teal { background: color-mix(in oklch, var(--teal) 16%, transparent); color: var(--teal); }
+.fc .fc-event.fc-ev-emerald { background: color-mix(in oklch, var(--emerald) 16%, transparent); color: var(--emerald); }
+.fc .fc-event.fc-ev-rose { background: color-mix(in oklch, var(--rose) 16%, transparent); color: var(--rose); }
+.fc .fc-event.fc-ev-muted { background: var(--muted); color: var(--muted-foreground); }
 
 .fc .fc-event:focus {
   outline: 2px solid var(--ring);

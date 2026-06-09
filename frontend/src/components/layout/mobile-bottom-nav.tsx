@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Sparkles,
+  LayoutList,
   PenLine,
   CalendarDays,
   Settings,
@@ -12,7 +12,7 @@ import {
 
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Generate", href: "/generate", icon: Sparkles },
+  { title: "Posts", href: "/posts", icon: LayoutList },
   { title: "Editor", href: "/editor", icon: PenLine },
   { title: "Calendar", href: "/calendar", icon: CalendarDays },
   { title: "Settings", href: "/settings", icon: Settings },

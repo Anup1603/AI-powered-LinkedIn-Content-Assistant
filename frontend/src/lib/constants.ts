@@ -25,6 +25,26 @@ export const STATUS_CONFIG: Record<
   ARCHIVED: { label: "Archived", color: "text-muted-foreground bg-muted", dotColor: "bg-muted-foreground" },
 };
 
+// Per-status class applied to FullCalendar events (see `.fc-ev-*` in globals.css).
+export const STATUS_EVENT_CLASS: Record<PostStatus, string> = {
+  DRAFT: "fc-ev-amber",
+  SCHEDULED: "fc-ev-indigo",
+  PUBLISHING: "fc-ev-teal",
+  PUBLISHED: "fc-ev-emerald",
+  FAILED: "fc-ev-rose",
+  ARCHIVED: "fc-ev-muted",
+};
+
+// Order + labels of the status groups shown in the Posts hub rail.
+export const POST_STATUS_GROUPS: { key: PostStatus | "ALL"; label: string }[] = [
+  { key: "ALL", label: "All" },
+  { key: "DRAFT", label: "Drafts" },
+  { key: "SCHEDULED", label: "Scheduled" },
+  { key: "PUBLISHED", label: "Published" },
+  { key: "FAILED", label: "Failed" },
+  { key: "ARCHIVED", label: "Archived" },
+];
+
 // ─── Post Format ───
 export const POST_FORMAT = {
   THOUGHT_LEADERSHIP: "THOUGHT_LEADERSHIP",
@@ -195,7 +215,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { title: "Dashboard", href: "/dashboard", icon: "LayoutDashboard" },
-  { title: "Generate", href: "/generate", icon: "Sparkles" },
+  { title: "Posts", href: "/posts", icon: "LayoutList" },
   { title: "Editor", href: "/editor", icon: "PenLine" },
   { title: "Calendar", href: "/calendar", icon: "CalendarDays" },
   { title: "Knowledge Base", href: "/knowledge-base", icon: "BookOpen" },

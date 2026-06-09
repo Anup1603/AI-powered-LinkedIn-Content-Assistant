@@ -20,10 +20,24 @@ export interface RewriteResponse {
   };
 }
 
+// Matches the backend `suggestTopics` response shape (ai.service.ts).
 export interface TopicSuggestion {
-  topic: string;
+  title: string;
+  angle: string;
   format: string;
-  reasoning: string;
+  whyItWorks: string;
+}
+
+export interface SuggestTopicsResponse {
+  topics: TopicSuggestion[];
+  rawText?: string;
+  usage: {
+    provider: string;
+    model: string;
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+  };
 }
 
 export const aiApi = {
@@ -33,6 +47,6 @@ export const aiApi = {
   rewrite: (data: RewriteRequest) =>
     apiClient.post<RewriteResponse>("/ai/rewrite", data),
 
-  suggestTopics: () =>
-    apiClient.post<{ suggestions: TopicSuggestion[] }>("/ai/suggest-topics"),
+  suggestTopics: (data?: { theme?: string; count?: number }) =>
+    apiClient.post<SuggestTopicsResponse>("/ai/suggest-topics", data ?? {}),
 };
