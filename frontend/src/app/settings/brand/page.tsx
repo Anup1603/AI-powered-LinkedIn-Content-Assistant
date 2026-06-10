@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Save, Loader2, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -15,10 +16,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EditActions } from "@/components/settings/edit-actions";
 import { brandProfileApi } from "@/lib/api/brand-profile";
+
+interface Snapshot {
+  brandColor: string;
+  logoUrl: string;
+  headline: string;
+  audience: string;
+  pillars: string;
+  voiceRules: string;
+  avoidRules: string;
+}
 
 export default function BrandSettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [brandColor, setBrandColor] = useState("#6366f1");
@@ -28,6 +41,7 @@ export default function BrandSettingsPage() {
   const [pillars, setPillars] = useState("");
   const [voiceRules, setVoiceRules] = useState("");
   const [avoidRules, setAvoidRules] = useState("");
+  const snapshot = useRef<Snapshot | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,12 +57,39 @@ export default function BrandSettingsPage() {
         setVoiceRules(data.voiceRules ?? "");
         setAvoidRules(data.avoidRules ?? "");
       })
-      .catch(() => undefined)
+      .catch(() => toast.error("Couldn't load your brand profile."))
       .finally(() => active && setIsLoading(false));
     return () => {
       active = false;
     };
   }, []);
+
+  const startEdit = () => {
+    snapshot.current = {
+      brandColor,
+      logoUrl,
+      headline,
+      audience,
+      pillars,
+      voiceRules,
+      avoidRules,
+    };
+    setIsEditing(true);
+  };
+
+  const cancelEdit = () => {
+    const s = snapshot.current;
+    if (s) {
+      setBrandColor(s.brandColor);
+      setLogoUrl(s.logoUrl);
+      setHeadline(s.headline);
+      setAudience(s.audience);
+      setPillars(s.pillars);
+      setVoiceRules(s.voiceRules);
+      setAvoidRules(s.avoidRules);
+    }
+    setIsEditing(false);
+  };
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -65,6 +106,7 @@ export default function BrandSettingsPage() {
         voiceRules,
         avoidRules,
       });
+      setIsEditing(false);
       toast.success("Brand saved.");
     } catch {
       toast.error("Failed to save. Is the backend running?");
@@ -91,6 +133,16 @@ export default function BrandSettingsPage() {
           <CardDescription>
             Colors and assets used by generated visuals (Visual Studio).
           </CardDescription>
+          <CardAction>
+            <EditActions
+              isEditing={isEditing}
+              isSaving={isSaving}
+              onEdit={startEdit}
+              onCancel={cancelEdit}
+              onSave={handleSave}
+              saveLabel="Save brand"
+            />
+          </CardAction>
         </CardHeader>
         <CardContent className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
@@ -100,22 +152,28 @@ export default function BrandSettingsPage() {
                 type="color"
                 value={brandColor}
                 onChange={(e) => setBrandColor(e.target.value)}
-                className="h-9 w-9 cursor-pointer rounded-md border border-border/50 bg-transparent"
+                disabled={!isEditing}
+                className="h-9 w-9 cursor-pointer rounded-md border border-border/50 bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Primary brand color"
               />
-              <Input value={brandColor} onChange={(e) => setBrandColor(e.target.value)} />
+              <Input
+                value={brandColor}
+                onChange={(e) => setBrandColor(e.target.value)}
+                disabled={!isEditing}
+              />
             </div>
           </div>
           <div className="space-y-2">
             <Label>Logo URL</Label>
             <Button variant="outline" className="w-full justify-start" disabled>
-              <Upload className="mr-2 h-4 w-4" />
+              <Upload />
               Upload (coming soon)
             </Button>
             <Input
               value={logoUrl}
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://…/logo.png"
+              disabled={!isEditing}
             />
           </div>
         </CardContent>
@@ -133,11 +191,19 @@ export default function BrandSettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Headline</Label>
-              <Input value={headline} onChange={(e) => setHeadline(e.target.value)} />
+              <Input
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                disabled={!isEditing}
+              />
             </div>
             <div className="space-y-2">
               <Label>Target audience</Label>
-              <Input value={audience} onChange={(e) => setAudience(e.target.value)} />
+              <Input
+                value={audience}
+                onChange={(e) => setAudience(e.target.value)}
+                disabled={!isEditing}
+              />
             </div>
           </div>
           <div className="space-y-2">
@@ -146,6 +212,7 @@ export default function BrandSettingsPage() {
               value={pillars}
               onChange={(e) => setPillars(e.target.value)}
               placeholder="Leadership, AI, Startups"
+              disabled={!isEditing}
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -154,6 +221,7 @@ export default function BrandSettingsPage() {
               <Textarea
                 value={voiceRules}
                 onChange={(e) => setVoiceRules(e.target.value)}
+                disabled={!isEditing}
                 className="min-h-20"
               />
             </div>
@@ -162,27 +230,13 @@ export default function BrandSettingsPage() {
               <Textarea
                 value={avoidRules}
                 onChange={(e) => setAvoidRules(e.target.value)}
+                disabled={!isEditing}
                 className="min-h-20"
               />
             </div>
           </div>
         </CardContent>
       </Card>
-
-      <div>
-        <Button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="gradient-primary border-0 text-white"
-        >
-          {isSaving ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="mr-2 h-4 w-4" />
-          )}
-          {isSaving ? "Saving..." : "Save brand"}
-        </Button>
-      </div>
     </div>
   );
 }

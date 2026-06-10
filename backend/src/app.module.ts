@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
+import { AiSettingsModule } from './ai-settings/ai-settings.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AssetsModule } from './assets/assets.module';
 import { AuthModule } from './auth/auth.module';
@@ -25,6 +26,7 @@ import { VisualAssetsModule } from './visual-assets/visual-assets.module';
     BrandProfileModule,
     KnowledgeModule,
     AiModule,
+    AiSettingsModule,
     ContentModule,
     CalendarModule,
     VisualAssetsModule,

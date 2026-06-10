@@ -1,5 +1,4 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Injectable, Logger } from '@nestjs/common';
 import { OwnerService } from '../common/owner.service';
 import { PrismaService } from '../common/prisma.service';
 import { KnowledgeService } from '../knowledge/knowledge.service';
@@ -7,24 +6,15 @@ import { GeneratePostDto } from './dto/generate-post.dto';
 import { RewriteDto } from './dto/rewrite.dto';
 import { SuggestTopicsDto } from './dto/suggest-topics.dto';
 import { VisualContentDto } from './dto/visual-content.dto';
-
-type GeminiResponse = {
-  candidates?: Array<{
-    content?: {
-      parts?: Array<{ text?: string }>;
-    };
-  }>;
-  usageMetadata?: {
-    promptTokenCount?: number;
-    candidatesTokenCount?: number;
-    totalTokenCount?: number;
-  };
-};
+import { AiCompletion } from './providers/ai-provider.interface';
+import { ProviderResolverService } from './providers/provider-resolver.service';
 
 @Injectable()
 export class AiService {
+  private readonly logger = new Logger(AiService.name);
+
   constructor(
-    private readonly configService: ConfigService,
+    private readonly resolver: ProviderResolverService,
     private readonly knowledgeService: KnowledgeService,
     private readonly ownerService: OwnerService,
     private readonly prisma: PrismaService,
@@ -47,7 +37,7 @@ export class AiService {
       .filter(Boolean)
       .join('\n\n');
 
-    const result = await this.callGemini(prompt, 'generate-post');
+    const result = await this.complete(prompt, 'generate-post');
     const parsed = this.parseJson(result.text);
 
     return {
@@ -74,7 +64,7 @@ export class AiService {
       .filter(Boolean)
       .join('\n\n');
 
-    const result = await this.callGemini(prompt, 'rewrite');
+    const result = await this.complete(prompt, 'rewrite');
     const parsed = this.parseJson(result.text);
 
     return {
@@ -97,7 +87,7 @@ export class AiService {
       .filter(Boolean)
       .join('\n\n');
 
-    const result = await this.callGemini(prompt, 'suggest-topics');
+    const result = await this.complete(prompt, 'suggest-topics');
     const parsed = this.parseJson(result.text);
 
     return {
@@ -127,7 +117,7 @@ export class AiService {
       .filter(Boolean)
       .join('\n\n');
 
-    const result = await this.callGemini(prompt, 'visual-content');
+    const result = await this.complete(prompt, 'visual-content');
     const parsed = this.parseJson(result.text);
 
     return {
@@ -151,71 +141,60 @@ export class AiService {
     }
   }
 
-  private async callGemini(prompt: string, feature: string) {
-    const apiKey = this.configService.get<string>('GEMINI_API_KEY');
-    const model = this.configService.get<string>('GEMINI_MODEL') ?? 'gemini-2.5-flash';
-
-    if (!apiKey) {
-      throw new BadRequestException('GEMINI_API_KEY is not configured.');
+  /**
+   * Run the prompt through the configured AI provider, with an optional free
+   * fallback (e.g. Groq/Cerebras) when the primary fails — then log usage once,
+   * provider-agnostically.
+   */
+  private async complete(
+    prompt: string,
+    feature: string,
+  ): Promise<AiCompletion> {
+    const { active, fallback } = await this.resolver.resolve();
+    let result: AiCompletion;
+    try {
+      result = await active.provider.complete(prompt, feature, active.config);
+    } catch (error) {
+      if (fallback) {
+        this.logger.warn(
+          `Primary AI provider '${active.config.label}' failed for '${feature}'; retrying with fallback '${fallback.config.label}'.`,
+        );
+        result = await fallback.provider.complete(
+          prompt,
+          feature,
+          fallback.config,
+        );
+      } else {
+        throw error;
+      }
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: prompt }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.7,
-          },
-        }),
-      },
-    );
+    await this.logUsage(result, feature);
+    return result;
+  }
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new ServiceUnavailableException({
-        code: 'GEMINI_REQUEST_FAILED',
-        message: 'Gemini API request failed.',
-        details: errorText,
-      });
-    }
-
-    const data = (await response.json()) as GeminiResponse;
-    const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('\n').trim() ?? '';
+  private async logUsage(
+    result: AiCompletion,
+    feature: string,
+  ): Promise<void> {
     const owner = await this.ownerService.getOwner();
-    const usage = {
-      provider: 'gemini',
-      model,
-      inputTokens: data.usageMetadata?.promptTokenCount,
-      outputTokens: data.usageMetadata?.candidatesTokenCount,
-      totalTokens: data.usageMetadata?.totalTokenCount,
-    };
-
     await this.prisma.aIUsage.create({
       data: {
         userId: owner.id,
-        provider: usage.provider,
-        model: usage.model,
+        provider: result.usage.provider,
+        model: result.usage.model,
         feature,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-        metadata: usage,
+        inputTokens: result.usage.inputTokens,
+        outputTokens: result.usage.outputTokens,
+        metadata: {
+          provider: result.usage.provider,
+          model: result.usage.model,
+          inputTokens: result.usage.inputTokens,
+          outputTokens: result.usage.outputTokens,
+          totalTokens: result.usage.totalTokens,
+        },
       },
     });
-
-    return {
-      text,
-      usage,
-    };
   }
 
   private parseJson(text: string): any {

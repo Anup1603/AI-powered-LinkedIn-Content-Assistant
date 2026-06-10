@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, Mail, Save, Loader2, Download, ShieldAlert } from "lucide-react";
+import { User, Mail, Loader2, Download, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EditActions } from "@/components/settings/edit-actions";
 import { userApi, type UserProfile } from "@/lib/api/user";
 import { postsApi } from "@/lib/api/posts";
 import { knowledgeApi } from "@/lib/api/knowledge";
@@ -23,6 +25,7 @@ export default function AccountSettingsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -46,11 +49,18 @@ export default function AccountSettingsPage() {
     };
   }, []);
 
+  const cancelEdit = () => {
+    setName(profile?.name ?? "");
+    setIsEditing(false);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
       const { data } = await userApi.update({ name: name.trim() || undefined });
       setProfile(data);
+      setName(data.name ?? "");
+      setIsEditing(false);
       toast.success("Profile updated.");
     } catch {
       toast.error("Failed to update profile.");
@@ -71,7 +81,8 @@ export default function AccountSettingsPage() {
         exportedAt: new Date().toISOString(),
         profile,
         posts: posts.status === "fulfilled" ? posts.value.data : [],
-        knowledgeSources: knowledge.status === "fulfilled" ? knowledge.value.data : [],
+        knowledgeSources:
+          knowledge.status === "fulfilled" ? knowledge.value.data : [],
         brandProfile: brand.status === "fulfilled" ? brand.value.data : null,
       };
       const blob = new Blob([JSON.stringify(bundle, null, 2)], {
@@ -91,7 +102,7 @@ export default function AccountSettingsPage() {
     }
   };
 
-  const dirty = (profile?.name ?? "") !== name;
+  const dirty = (profile?.name ?? "") !== name.trim();
   const memberSince = profile?.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -107,6 +118,18 @@ export default function AccountSettingsPage() {
         <CardHeader>
           <CardTitle className="text-lg">Profile</CardTitle>
           <CardDescription>Your name and account email.</CardDescription>
+          {!isLoading && (
+            <CardAction>
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={cancelEdit}
+                onSave={handleSave}
+                canSave={dirty}
+              />
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent className="space-y-5">
           {isLoading ? (
@@ -126,6 +149,7 @@ export default function AccountSettingsPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
+                      disabled={!isEditing}
                       className="pl-9"
                     />
                   </div>
@@ -142,7 +166,8 @@ export default function AccountSettingsPage() {
                     />
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Email changes arrive with accounts &amp; sign-in (later phase).
+                    Email changes arrive with accounts &amp; sign-in (later
+                    phase).
                   </p>
                 </div>
               </div>
@@ -151,20 +176,6 @@ export default function AccountSettingsPage() {
                   Member since {memberSince}
                 </p>
               )}
-              <div>
-                <Button
-                  onClick={handleSave}
-                  disabled={isSaving || !dirty}
-                  className="gradient-primary border-0 text-white"
-                >
-                  {isSaving ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="mr-2 h-4 w-4" />
-                  )}
-                  {isSaving ? "Saving..." : "Save changes"}
-                </Button>
-              </div>
             </>
           )}
         </CardContent>
@@ -183,14 +194,19 @@ export default function AccountSettingsPage() {
             <div>
               <p className="text-sm font-medium">Export my data</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Download your posts, knowledge sources, and brand profile as JSON.
+                Download your posts, knowledge sources, and brand profile as
+                JSON.
               </p>
             </div>
-            <Button variant="outline" onClick={handleExport} disabled={isExporting}>
+            <Button
+              variant="outline"
+              onClick={handleExport}
+              disabled={isExporting}
+            >
               {isExporting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="animate-spin" />
               ) : (
-                <Download className="mr-2 h-4 w-4" />
+                <Download />
               )}
               Export
             </Button>

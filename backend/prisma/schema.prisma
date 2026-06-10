@@ -67,6 +67,7 @@ model User {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   brandProfile     BrandProfile?
+  aiSettings       AISettings?
   posts            Post[]
   knowledgeSources KnowledgeSource[]
   linkedinAccounts LinkedInAccount[]
@@ -90,6 +91,18 @@ model BrandProfile {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AISettings {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  activeProvider   String   @default("gemini")
+  activeModel      String   @default("gemini-2.5-flash")
+  fallbackProvider String?
+  fallbackModel    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model KnowledgeSource {
