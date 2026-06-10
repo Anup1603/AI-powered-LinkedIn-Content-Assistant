@@ -30,7 +30,9 @@ This folder contains the planning, product, design, and technical documents for 
 
 ### Delivery
 
-- [Implementation Plan](delivery/10-implementation-plan.md)
+- [Backend Implementation Plan](delivery/10-Backend-implementation-plan.md)
+- [Frontend Implementation Plan](delivery/14-Frontend-implementation_plan.md)
+- [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md)
 
 ### Quality
 
@@ -49,14 +51,16 @@ This folder contains the planning, product, design, and technical documents for 
 7. [AI Strategy and Costs](integrations/07-ai-strategy-and-costs.md)
 8. [LinkedIn Integration](integrations/08-linkedin-integration.md)
 9. [UX Design and Mockups](design/09-ux-design-and-mockups.md)
-10. [Implementation Plan](delivery/10-implementation-plan.md)
+10. [Backend Implementation Plan](delivery/10-backend-implementation-plan.md)
 11. [Security, Privacy, and Compliance](quality/11-security-privacy-compliance.md)
 12. [Testing Strategy](quality/12-testing-strategy.md)
 13. [Swagger API Testing Guide](quality/13-swagger-api-testing-guide.md)
+14. [Frontend Implementation Plan](delivery/14-Frontend-implementation_plan.md)
+15. [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md)
 
 ## Current Product Stage
 
-The product is in planning and documentation stage. The first implementation should be a personal-use MVP, not a multi-user SaaS.
+Phase 1 (personal-use MVP foundation) is functionally complete and the build has run ahead into Phases 2–4 and 6. See [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md) for the current state, what's missing, and next steps. The product remains a personal-use MVP, not a multi-user SaaS.
 
 ## Guiding Principle
 
