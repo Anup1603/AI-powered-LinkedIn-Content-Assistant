@@ -56,7 +56,7 @@ const NAV_SECTIONS = [
   {
     label: "Resources",
     items: [
-      { title: "Knowledge Base", href: "/knowledge-base", icon: "BookOpen" as const },
+      { title: "Knowledge", href: "/knowledge-base", icon: "BookOpen" as const },
       { title: "Visual Studio", href: "/visual-studio", icon: "Palette" as const },
       { title: "Analytics", href: "/analytics", icon: "BarChart3" as const },
     ],
@@ -120,7 +120,7 @@ export function AppSidebar() {
                         <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`} />
                         <span>{item.title}</span>
                         {isActive && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full gradient-primary" />
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.75 h-5 rounded-r-full gradient-primary" />
                         )}
                       </SidebarMenuButton>
                     </SidebarMenuItem>

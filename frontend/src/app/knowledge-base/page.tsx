@@ -52,6 +52,7 @@ import { SOURCE_TYPE_LABELS } from "@/lib/constants";
 import type { KnowledgeSource, KnowledgeSourceType, BrandProfile } from "@/lib/constants";
 import { knowledgeApi } from "@/lib/api/knowledge";
 import { brandProfileApi } from "@/lib/api/brand-profile";
+import { useConfirm } from "@/components/shared/confirm-dialog";
 import { toast } from "sonner";
 
 const SOURCE_ICONS: Record<KnowledgeSourceType, React.ElementType> = {
@@ -99,6 +100,8 @@ export default function KnowledgeBasePage() {
     setNewText("");
     setNewType("NOTES");
   };
+
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   useEffect(() => {
     let isMounted = true;
@@ -154,6 +157,13 @@ export default function KnowledgeBasePage() {
   };
 
   const handleDeleteSource = async (id: string) => {
+    const source = sources.find((s) => s.id === id);
+    const ok = await confirm({
+      title: "Delete knowledge source?",
+      description: `“${source?.title ?? "This source"}” will be removed and the AI will stop using it to ground your posts.`,
+      confirmLabel: "Delete source",
+    });
+    if (!ok) return;
     try {
       await knowledgeApi.delete(id);
       setSources((prev) => prev.filter((s) => s.id !== id));
@@ -164,20 +174,30 @@ export default function KnowledgeBasePage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto">
+      {/* Sticky header */}
+      <div className="sticky top-0 z-20 border-b border-border/50 bg-background/95 px-4 pt-4 pb-4 backdrop-blur sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <BookOpen className="h-6 w-6 text-primary" />
-            Knowledge Base
+            Knowledge
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage your personal brand and knowledge sources
+            Documents the AI reads to write in your voice. Brand voice &amp;
+            colors live in{" "}
+            <Link href="/settings/brand" className="text-primary hover:underline">
+              Settings → Brand
+            </Link>
+            .
           </p>
         </div>
       </div>
+      </div>
 
+      {/* Scrollable content */}
+      <div className="px-4 py-6 sm:px-6 lg:px-8 space-y-8">
       {/* ─── Brand Profile Card ─── */}
       <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
         <CardHeader className="pb-4">
@@ -270,7 +290,7 @@ export default function KnowledgeBasePage() {
                 </Button>
               }
             />
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-125">
               <DialogHeader>
                 <DialogTitle>Add Knowledge Source</DialogTitle>
                 <DialogDescription>
@@ -301,7 +321,7 @@ export default function KnowledgeBasePage() {
                   <Label>Content</Label>
                   <Textarea
                     placeholder="Paste your text here..."
-                    className="min-h-[150px]"
+                    className="min-h-37.5"
                     value={newText}
                     onChange={(e) => setNewText(e.target.value)}
                   />
@@ -410,6 +430,9 @@ export default function KnowledgeBasePage() {
           )}
         </Card>
       </div>
+      </div>
+
+      {confirmDialog}
     </div>
   );
 }

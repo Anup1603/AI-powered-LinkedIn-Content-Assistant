@@ -6,6 +6,7 @@ import { KnowledgeService } from '../knowledge/knowledge.service';
 import { GeneratePostDto } from './dto/generate-post.dto';
 import { RewriteDto } from './dto/rewrite.dto';
 import { SuggestTopicsDto } from './dto/suggest-topics.dto';
+import { VisualContentDto } from './dto/visual-content.dto';
 
 type GeminiResponse = {
   candidates?: Array<{
@@ -104,6 +105,50 @@ export class AiService {
       rawText: Array.isArray(parsed?.topics) ? undefined : result.text,
       usage: result.usage,
     };
+  }
+
+  async generateVisualContent(dto: VisualContentDto) {
+    const context = await this.knowledgeService.getContextSnippets(5);
+    const prompt = [
+      'You write concise, professional copy for LinkedIn branded visuals.',
+      'Return JSON only. No markdown fences.',
+      dto.topic
+        ? `Topic: ${dto.topic}.`
+        : 'Choose a strong, relevant professional topic.',
+      dto.template === 'carousel'
+        ? `Create exactly ${dto.slideCount ?? 5} short slides; each slide heading <= 6 words, body <= 18 words.`
+        : 'Keep every field short enough to fit on a card.',
+      context.length
+        ? `Use this background where relevant:\n${context.join('\n\n')}`
+        : '',
+      `Return shape: ${this.visualShape(dto.template)}`,
+      'No hashtags inside slide/card text.',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    const result = await this.callGemini(prompt, 'visual-content');
+    const parsed = this.parseJson(result.text);
+
+    return {
+      content: parsed ?? {},
+      rawText: parsed ? undefined : result.text,
+      usage: result.usage,
+    };
+  }
+
+  private visualShape(template: VisualContentDto['template']) {
+    switch (template) {
+      case 'quote':
+        return '{"quote":"...","attribution":"..."}';
+      case 'banner':
+        return '{"title":"...","subtitle":"..."}';
+      case 'announcement':
+        return '{"headline":"...","body":"...","cta":"..."}';
+      case 'carousel':
+      default:
+        return '{"slides":[{"heading":"...","body":"..."}],"caption":"..."}';
+    }
   }
 
   private async callGemini(prompt: string, feature: string) {

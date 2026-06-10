@@ -49,4 +49,15 @@ export const aiApi = {
 
   suggestTopics: (data?: { theme?: string; count?: number }) =>
     apiClient.post<SuggestTopicsResponse>("/ai/suggest-topics", data ?? {}),
+
+  generateVisualContent: (data: {
+    template: "quote" | "banner" | "announcement" | "carousel";
+    topic?: string;
+    slideCount?: number;
+  }) =>
+    apiClient.post<{
+      content: Record<string, unknown>;
+      rawText?: string;
+      usage: { provider: string; model: string };
+    }>("/ai/visual-content", data),
 };

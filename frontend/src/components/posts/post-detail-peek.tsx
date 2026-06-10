@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PenLine, Copy, Check, MousePointerClick } from "lucide-react";
+import { PenLine, Copy, Check, MousePointerClick, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -13,6 +13,7 @@ import type { Post } from "@/lib/constants";
 interface PostDetailPeekProps {
   post: Post | null;
   onChanged: (post: Post) => void;
+  onClose?: () => void;
 }
 
 function formatDateTime(iso?: string | null) {
@@ -25,7 +26,11 @@ function formatDateTime(iso?: string | null) {
   });
 }
 
-export function PostDetailPeek({ post, onChanged }: PostDetailPeekProps) {
+export function PostDetailPeek({
+  post,
+  onChanged,
+  onClose,
+}: PostDetailPeekProps) {
   const [copied, setCopied] = useState(false);
 
   if (!post) {
@@ -58,12 +63,25 @@ export function PostDetailPeek({ post, onChanged }: PostDetailPeekProps) {
         <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
           Selected post
         </span>
-        <PostStatusControl
-          postId={post.id}
-          status={post.status}
-          scheduledFor={post.scheduledFor}
-          onChanged={onChanged}
-        />
+        <div className="flex items-center gap-1">
+          <PostStatusControl
+            postId={post.id}
+            status={post.status}
+            scheduledFor={post.scheduledFor}
+            onChanged={onChanged}
+          />
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              title="Close"
+              className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <h3 className="mt-3 text-base font-semibold leading-snug text-foreground">
@@ -74,7 +92,7 @@ export function PostDetailPeek({ post, onChanged }: PostDetailPeekProps) {
         <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-foreground/85">
           {post.content}
         </p>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-card to-transparent" />
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">

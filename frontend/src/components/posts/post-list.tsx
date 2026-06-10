@@ -18,6 +18,25 @@ function displayDate(post: Post) {
   return post.scheduledFor || post.publishedAt || post.createdAt;
 }
 
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function relativeTime(iso: string) {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return shortDate(iso);
+}
+
 export function PostList({
   posts,
   selectedId,
@@ -64,7 +83,7 @@ export function PostList({
                   "bg-primary/[0.07] shadow-[inset_3px_0_0_var(--primary)]",
               )}
             >
-              <div className="flex min-w-[64px] flex-col items-center shrink-0">
+              <div className="flex min-w-16 flex-col items-center shrink-0">
                 <span className="text-[10px] font-semibold uppercase text-muted-foreground">
                   {date.toLocaleDateString("en-US", {
                     weekday: "short",
@@ -101,6 +120,10 @@ export function PostList({
                     {statusConfig.label}
                   </Badge>
                 </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Created {shortDate(post.createdAt)} · Updated{" "}
+                  {relativeTime(post.updatedAt)}
+                </p>
               </div>
               <ChevronRight
                 className={cn(

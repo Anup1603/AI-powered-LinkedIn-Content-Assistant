@@ -52,6 +52,14 @@ enum ScheduleStatus {
   FAILED
 }
 
+enum AssetKind {
+  IMAGE
+  PDF
+  PPTX
+  CARD
+  CAROUSEL
+}
+
 model User {
   id               String            @id @default(uuid())
   email            String            @unique
@@ -63,6 +71,7 @@ model User {
   knowledgeSources KnowledgeSource[]
   linkedinAccounts LinkedInAccount[]
   aiUsage          AIUsage[]
+  assets           Asset[]
 
   @@index([email])
 }
@@ -139,6 +148,7 @@ model Post {
   publishAttempts PublishAttempt[]
   visualAssets    VisualAsset[]
   metrics         ManualMetric[]
+  assets          Asset[]
 
   @@index([userId])
   @@index([status])
@@ -261,4 +271,26 @@ model ManualMetric {
 
   @@index([postId])
   @@index([capturedAt])
+}
+
+model Asset {
+  id         String    @id @default(uuid())
+  userId     String
+  postId     String?
+  kind       AssetKind
+  name       String
+  mimeType   String
+  storageKey String // filename on disk in ASSET_STORAGE_DIR
+  url        String // served URL persisted in the DB
+  config     Json? // editable spec for cards/carousels
+  pageCount  Int?
+  sizeBytes  Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post       Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([postId])
+  @@index([kind])
 }

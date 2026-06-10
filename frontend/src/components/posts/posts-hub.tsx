@@ -114,8 +114,9 @@ export function PostsHub() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-      {/* Header */}
+    <div className="mx-auto max-w-7xl">
+      {/* Sticky header + search/filter — stays fixed while content scrolls */}
+      <div className="sticky top-0 z-20 space-y-4 border-b border-border/50 bg-background/95 px-4 pt-4 pb-4 backdrop-blur sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
@@ -165,9 +166,11 @@ export function PostsHub() {
           className="pl-9"
         />
       </div>
+      </div>
 
-      {/* Rail | List | Peek */}
-      <div className="grid gap-4 lg:grid-cols-[200px_1fr_360px] lg:items-start">
+      {/* Scrollable content */}
+      <div className="px-4 py-6 sm:px-6 lg:px-8">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[200px_1fr_360px] lg:items-start">
         <PostStatusRail
           active={activeStatus}
           counts={counts}
@@ -180,8 +183,13 @@ export function PostsHub() {
           onSelect={setSelectedId}
         />
         <div className={cn(!selected && "hidden lg:block")}>
-          <PostDetailPeek post={selected} onChanged={handleChanged} />
+          <PostDetailPeek
+            post={selected}
+            onChanged={handleChanged}
+            onClose={() => setSelectedId(undefined)}
+          />
         </div>
+      </div>
       </div>
 
       <CreatePostModal

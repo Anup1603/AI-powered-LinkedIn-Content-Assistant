@@ -46,7 +46,7 @@ export default function RootLayout({
                 </div>
                 <div className="flex flex-1 flex-col overflow-hidden">
                   <MobileTopBar />
-                  <main className="flex-1 overflow-y-auto pb-20 md:pb-0">
+                  <main className="flex-1 overflow-x-hidden overflow-y-auto pb-20 md:pb-0">
                     {children}
                   </main>
                 </div>

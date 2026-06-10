@@ -4,6 +4,7 @@ import { AiService } from './ai.service';
 import { GeneratePostDto } from './dto/generate-post.dto';
 import { RewriteDto } from './dto/rewrite.dto';
 import { SuggestTopicsDto } from './dto/suggest-topics.dto';
+import { VisualContentDto } from './dto/visual-content.dto';
 
 @ApiTags('AI')
 @Controller('ai')
@@ -26,5 +27,11 @@ export class AiController {
   @ApiOkResponse({ description: 'Suggests content topics using brand and knowledge context.' })
   suggestTopics(@Body() dto: SuggestTopicsDto) {
     return this.aiService.suggestTopics(dto);
+  }
+
+  @Post('visual-content')
+  @ApiOkResponse({ description: 'Generates copy for a branded visual template.' })
+  generateVisualContent(@Body() dto: VisualContentDto) {
+    return this.aiService.generateVisualContent(dto);
   }
 }

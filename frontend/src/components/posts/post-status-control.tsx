@@ -193,7 +193,7 @@ export function PostStatusControl({
         open={dialog === "publish"}
         onOpenChange={(open) => setDialog(open ? "publish" : null)}
       >
-        <DialogContent className="sm:max-w-[440px]">
+        <DialogContent className="sm:max-w-110">
           <DialogHeader>
             <DialogTitle>Mark as published</DialogTitle>
             <DialogDescription>
@@ -243,7 +243,7 @@ export function PostStatusControl({
         open={dialog === "schedule"}
         onOpenChange={(open) => setDialog(open ? "schedule" : null)}
       >
-        <DialogContent className="sm:max-w-[440px]">
+        <DialogContent className="sm:max-w-110">
           <DialogHeader>
             <DialogTitle>
               {status === "SCHEDULED" ? "Reschedule post" : "Schedule post"}

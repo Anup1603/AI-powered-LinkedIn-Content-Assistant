@@ -70,6 +70,7 @@ import { postsApi } from "@/lib/api/posts";
 import { aiApi, type RewriteRequest } from "@/lib/api/ai";
 import { knowledgeApi } from "@/lib/api/knowledge";
 import { PostStatusControl } from "@/components/posts/post-status-control";
+import { PostAttachments } from "@/components/editor/post-attachments";
 
 const maxChars = 3000;
 
@@ -139,7 +140,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
     editorProps: {
       attributes: {
         class:
-          "min-h-[420px] rounded-xl bg-card/60 px-5 py-4 text-sm leading-relaxed outline-none",
+          "min-h-105 rounded-xl bg-card/60 px-5 py-4 text-sm leading-relaxed outline-none",
       },
     },
     onUpdate: ({ editor: activeEditor }) => {
@@ -348,9 +349,11 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
   const statusConfig = STATUS_CONFIG[status];
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
+      {/* Sticky header */}
+      <div className="sticky top-0 z-20 border-b border-border/50 bg-background/95 px-6 py-4 backdrop-blur lg:px-8">
       {/* ─── Header ─── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <PenLine className="h-6 w-6 text-primary" />
@@ -409,7 +412,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
               <CalendarPlus className="mr-1.5 h-3 w-3" />
               Schedule
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[420px]">
+            <DialogContent className="sm:max-w-105">
               <DialogHeader>
                 <DialogTitle>Schedule post</DialogTitle>
                 <DialogDescription>
@@ -458,7 +461,10 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
           </Button>
         </div>
       </div>
+      </div>
 
+      {/* Scrollable content */}
+      <div className="px-6 py-6 lg:px-8">
       {loadError && (
         <Card className="mb-4 border-rose/30 bg-rose/5">
           <CardContent className="p-4 text-sm text-rose">{loadError}</CardContent>
@@ -573,7 +579,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
           {/* Rich Text Editor */}
           <div className="rounded-xl border border-border/50 bg-card/60 focus-within:border-primary/30">
             {isLoading ? (
-              <div className="min-h-[420px] space-y-3 p-5">
+              <div className="min-h-105 space-y-3 p-5">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-5/6" />
@@ -582,7 +588,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
             ) : editor ? (
               <EditorContent editor={editor} />
             ) : (
-              <div className="min-h-[420px] p-5 text-sm text-muted-foreground">
+              <div className="min-h-105 p-5 text-sm text-muted-foreground">
                 Loading editor...
               </div>
             )}
@@ -598,6 +604,12 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
             </div>
             {lastSavedAt && <span className="text-[10px]">Saved at {lastSavedAt}</span>}
           </div>
+
+          <PostAttachments
+            postId={editingId}
+            onRequirePost={() => persist({ silent: true })}
+            pendingAssetId={searchParams.get("assetId") ?? undefined}
+          />
         </div>
 
         {/* Right: Context Panel */}
@@ -677,7 +689,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
-                  <ScrollArea className="h-[280px]">
+                  <ScrollArea className="h-70">
                     <div className="space-y-2">
                       {versions.length === 0 ? (
                         <p className="text-xs text-muted-foreground">
@@ -774,6 +786,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
             </TabsContent>
           </Tabs>
         </div>
+      </div>
       </div>
     </div>
   );

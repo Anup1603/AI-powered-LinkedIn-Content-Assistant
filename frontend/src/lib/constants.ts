@@ -218,7 +218,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Posts", href: "/posts", icon: "LayoutList" },
   { title: "Editor", href: "/editor", icon: "PenLine" },
   { title: "Calendar", href: "/calendar", icon: "CalendarDays" },
-  { title: "Knowledge Base", href: "/knowledge-base", icon: "BookOpen" },
+  { title: "Knowledge", href: "/knowledge-base", icon: "BookOpen" },
   { title: "Visual Studio", href: "/visual-studio", icon: "Palette" },
   { title: "Analytics", href: "/analytics", icon: "BarChart3" },
   { title: "Settings", href: "/settings", icon: "Settings" },

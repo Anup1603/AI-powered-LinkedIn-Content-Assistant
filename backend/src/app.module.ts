@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AssetsModule } from './assets/assets.module';
 import { AuthModule } from './auth/auth.module';
 import { BrandProfileModule } from './brand-profile/brand-profile.module';
 import { CalendarModule } from './calendar/calendar.module';
@@ -29,6 +30,7 @@ import { VisualAssetsModule } from './visual-assets/visual-assets.module';
     VisualAssetsModule,
     LinkedinModule,
     UsersModule,
+    AssetsModule,
     AnalyticsModule,
   ],
 })

@@ -23,7 +23,7 @@ const ContentCalendar = dynamic(
   () => import("@/components/calendar/content-calendar"),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[560px] rounded-xl" />,
+    loading: () => <Skeleton className="h-140 rounded-xl" />,
   },
 );
 
@@ -80,7 +80,9 @@ export default function CalendarPage() {
     setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
+      {/* Sticky header + filters */}
+      <div className="sticky top-0 z-20 space-y-4 border-b border-border/50 bg-background/95 px-4 pt-4 pb-4 backdrop-blur sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
       {/* ─── Header ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
@@ -141,10 +143,12 @@ export default function CalendarPage() {
           );
         })}
       </div>
+      </div>
 
       {/* ─── View content ─── */}
+      <div className="px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       {isLoading ? (
-        <Skeleton className="h-[560px] rounded-xl" />
+        <Skeleton className="h-140 rounded-xl" />
       ) : view === "list" ? (
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
           <CardContent className="p-0">
@@ -171,7 +175,7 @@ export default function CalendarPage() {
                       href={`/editor/${post.id}`}
                       className="flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors group"
                     >
-                      <div className="flex flex-col items-center shrink-0 min-w-[70px]">
+                      <div className="flex flex-col items-center shrink-0 min-w-17.5">
                         <span className="text-[10px] font-semibold uppercase text-muted-foreground">
                           {date.toLocaleDateString("en-US", {
                             weekday: "short",
@@ -224,6 +228,7 @@ export default function CalendarPage() {
           onEventClick={setSelectedId}
         />
       )}
+      </div>
 
       {/* ─── Event peek ─── */}
       <Dialog
@@ -236,7 +241,11 @@ export default function CalendarPage() {
         >
           <DialogTitle className="sr-only">Post details</DialogTitle>
           {selectedPost && (
-            <PostDetailPeek post={selectedPost} onChanged={handleChanged} />
+            <PostDetailPeek
+              post={selectedPost}
+              onChanged={handleChanged}
+              onClose={() => setSelectedId(null)}
+            />
           )}
         </DialogContent>
       </Dialog>
