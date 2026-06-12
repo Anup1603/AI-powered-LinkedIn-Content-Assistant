@@ -18,6 +18,7 @@ import { PostDetailPeek } from "@/components/posts/post-detail-peek";
 import { STATUS_CONFIG, FORMAT_LABELS } from "@/lib/constants";
 import type { Post, PostStatus } from "@/lib/constants";
 import { postsApi } from "@/lib/api/posts";
+import { PageHeader, PageBody } from "@/components/layout/page-header";
 
 const ContentCalendar = dynamic(
   () => import("@/components/calendar/content-calendar"),
@@ -81,72 +82,64 @@ export default function CalendarPage() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      {/* Sticky header + filters */}
-      <div className="sticky top-0 z-20 space-y-4 border-b border-border/50 bg-background/95 px-4 pt-4 pb-4 backdrop-blur sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
-      {/* ─── Header ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-primary" />
-            Content Calendar
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Plan and track your LinkedIn content at a glance.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
-            <TabsList className="h-8 bg-card border border-border/50">
-              <TabsTrigger value="month" className="text-xs h-6 px-3">
-                Month
-              </TabsTrigger>
-              <TabsTrigger value="week" className="text-xs h-6 px-3">
-                Week
-              </TabsTrigger>
-              <TabsTrigger value="list" className="text-xs h-6 px-3">
-                List
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <Link
-            href="/posts?create=1"
-            className={buttonVariants({
-              size: "sm",
-              className: "h-8 gradient-primary text-white border-0",
-            })}
-          >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            Create Post
-          </Link>
-        </div>
-      </div>
-
-      {/* ─── Filters ─── */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-        {STATUS_FILTERS.map((status) => {
-          const config = STATUS_CONFIG[status];
-          const isActive = activeFilters.includes(status);
-          return (
-            <Button
-              key={status}
-              variant="outline"
-              size="sm"
-              className={`h-7 text-[10px] px-2.5 gap-1.5 ${
-                isActive ? config.color + " border-transparent" : "border-border/50"
-              }`}
-              onClick={() => toggleFilter(status)}
+      <PageHeader
+        icon={CalendarDays}
+        title="Content Calendar"
+        subtitle="Plan and track your LinkedIn content at a glance."
+        actions={
+          <>
+            <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
+              <TabsList className="h-8 bg-card border border-border/50">
+                <TabsTrigger value="month" className="text-xs h-6 px-3">
+                  Month
+                </TabsTrigger>
+                <TabsTrigger value="week" className="text-xs h-6 px-3">
+                  Week
+                </TabsTrigger>
+                <TabsTrigger value="list" className="text-xs h-6 px-3">
+                  List
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Link
+              href="/posts/new"
+              className={buttonVariants({
+                size: "sm",
+                className: "h-8 gradient-primary text-white border-0",
+              })}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${config.dotColor}`} />
-              {config.label}
-            </Button>
-          );
-        })}
-      </div>
-      </div>
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              Create Post
+            </Link>
+          </>
+        }
+      >
+        {/* ─── Filters ─── */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+          {STATUS_FILTERS.map((status) => {
+            const config = STATUS_CONFIG[status];
+            const isActive = activeFilters.includes(status);
+            return (
+              <Button
+                key={status}
+                variant="outline"
+                size="sm"
+                className={`h-7 text-[10px] px-2.5 gap-1.5 ${
+                  isActive ? config.color + " border-transparent" : "border-border/50"
+                }`}
+                onClick={() => toggleFilter(status)}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${config.dotColor}`} />
+                {config.label}
+              </Button>
+            );
+          })}
+        </div>
+      </PageHeader>
 
       {/* ─── View content ─── */}
-      <div className="px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <PageBody className="space-y-6">
       {isLoading ? (
         <Skeleton className="h-140 rounded-xl" />
       ) : view === "list" ? (
@@ -228,7 +221,7 @@ export default function CalendarPage() {
           onEventClick={setSelectedId}
         />
       )}
-      </div>
+      </PageBody>
 
       {/* ─── Event peek ─── */}
       <Dialog

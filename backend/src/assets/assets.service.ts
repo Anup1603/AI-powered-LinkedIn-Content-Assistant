@@ -82,19 +82,51 @@ export class AssetsService {
     return { path, mimeType: asset.mimeType, name: asset.name };
   }
 
-  async update(id: string, dto: UpdateAssetDto) {
-    await this.findOne(id);
-    return this.prisma.asset.update({
-      where: { id },
-      data: {
-        name: dto.name,
-        postId: dto.postId === undefined ? undefined : dto.postId || null,
-        config:
-          dto.config === undefined
-            ? undefined
-            : (dto.config as Prisma.InputJsonValue),
-      },
-    });
+  async update(
+    id: string,
+    dto: UpdateAssetDto,
+    file?: UploadedFileLike,
+  ) {
+    const existing = await this.findOne(id);
+
+    // config is an object on JSON requests, a JSON string on multipart uploads.
+    let config: Prisma.InputJsonValue | undefined;
+    if (dto.config !== undefined) {
+      if (typeof dto.config === 'string') {
+        try {
+          config = JSON.parse(dto.config) as Prisma.InputJsonValue;
+        } catch {
+          config = undefined;
+        }
+      } else {
+        config = dto.config as Prisma.InputJsonValue;
+      }
+    }
+
+    const data: Prisma.AssetUncheckedUpdateInput = {
+      name: dto.name,
+      postId: dto.postId === undefined ? undefined : dto.postId || null,
+      config,
+    };
+
+    // Replacing the rendered file in place: swap the bytes on disk, keep the id
+    // (so any post the asset is attached to keeps it) and the served URL.
+    if (file) {
+      const oldKey = existing.storageKey;
+      data.storageKey = file.filename;
+      data.mimeType = file.mimetype;
+      data.sizeBytes = file.size;
+      if (dto.kind) data.kind = dto.kind;
+      data.pageCount = dto.pageCount ?? null;
+
+      const updated = await this.prisma.asset.update({ where: { id }, data });
+      if (oldKey && oldKey !== file.filename) {
+        await unlink(join(ASSET_DIR, oldKey)).catch(() => undefined);
+      }
+      return updated;
+    }
+
+    return this.prisma.asset.update({ where: { id }, data });
   }
 
   async remove(id: string) {

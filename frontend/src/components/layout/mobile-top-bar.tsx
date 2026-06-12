@@ -13,7 +13,7 @@ import {
   BarChart3,
   Settings,
 } from "lucide-react";
-import { LinkedInMark } from "@/components/shared/linkedin-mark";
+import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,7 +69,7 @@ export function MobileTopBar() {
             <SheetHeader className="border-b border-border/50">
               <SheetTitle className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary">
-                  <LinkedInMark className="h-4 w-4 text-[9px]" />
+                  <BrandMark className="h-4 w-4" />
                 </div>
                 LinkedIn AI Studio
               </SheetTitle>
@@ -115,7 +115,7 @@ export function MobileTopBar() {
 
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary shadow-lg shadow-indigo/20">
-            <LinkedInMark className="h-4 w-4 text-[9px]" />
+            <BrandMark className="h-4 w-4" />
           </div>
           <span className="text-sm font-semibold tracking-tight text-foreground">
             LinkedIn AI Studio

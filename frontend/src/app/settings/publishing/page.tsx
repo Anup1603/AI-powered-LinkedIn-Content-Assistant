@@ -21,7 +21,7 @@ export default function PublishingSettingsPage() {
           <div className="flex items-start gap-3 rounded-lg border border-border/40 bg-background/50 p-3">
             <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-indigo" />
             <p className="text-xs text-muted-foreground">
-              <span className="text-foreground">Scheduling</span> sets a date &amp;
+              <span className="text-foreground">Scheduling </span> sets a date &amp;
               time on a post. When that time passes, the app marks it{" "}
               <span className="text-foreground">Published</span> automatically.
             </p>

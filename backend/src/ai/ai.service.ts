@@ -104,7 +104,9 @@ export class AiService {
       'Return JSON only. No markdown fences.',
       dto.topic
         ? `Topic: ${dto.topic}.`
-        : 'Choose a strong, relevant professional topic.',
+        : dto.content?.trim()
+          ? `Base the visual on this LinkedIn post; capture its core message:\n"""\n${dto.content.trim()}\n"""`
+          : 'Choose a strong, relevant professional topic.',
       dto.template === 'carousel'
         ? `Create exactly ${dto.slideCount ?? 5} short slides; each slide heading <= 6 words, body <= 18 words.`
         : 'Keep every field short enough to fit on a card.',

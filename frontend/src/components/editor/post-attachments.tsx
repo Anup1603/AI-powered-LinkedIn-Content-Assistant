@@ -9,12 +9,21 @@ import {
   Presentation,
   Loader2,
   Download,
+  Palette,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { assetApi, type Asset, type AssetKind } from "@/lib/api/assets";
 import { useConfirm } from "@/components/shared/confirm-dialog";
+import { VisualDesigner } from "@/components/visual-studio/visual-designer";
 import { cn } from "@/lib/utils";
 
 function kindFromMime(mime: string): AssetKind | null {
@@ -31,16 +40,20 @@ interface PostAttachmentsProps {
   onRequirePost: () => Promise<string | null>;
   /** Asset to attach from a Visual Studio "Apply to Post" hand-off. */
   pendingAssetId?: string;
+  /** Current post body — seeds AI generation in the Create-visual drawer. */
+  postContent?: string;
 }
 
 export function PostAttachments({
   postId,
   onRequirePost,
   pendingAssetId,
+  postContent,
 }: PostAttachmentsProps) {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [designOpen, setDesignOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { confirm, dialog: confirmDialog } = useConfirm();
 
@@ -128,6 +141,22 @@ export function PostAttachments({
     }
   }
 
+  // A visual designed in the drawer is created (orphan) then linked to the post.
+  async function handleCreatedVisual(asset: Asset) {
+    setDesignOpen(false);
+    const pid = postId ?? (await onRequirePost());
+    if (!pid) {
+      setAssets((prev) =>
+        prev.some((a) => a.id === asset.id) ? prev : [asset, ...prev],
+      );
+      toast.message("Visual saved — save the draft to attach it.");
+      return;
+    }
+    await assetApi.update(asset.id, { postId: pid }).catch(() => undefined);
+    await refresh(pid);
+    toast.success("Visual added to your post.");
+  }
+
   async function remove(asset: Asset) {
     const ok = await confirm({
       title: "Remove attachment?",
@@ -148,19 +177,30 @@ export function PostAttachments({
             <Paperclip className="h-3.5 w-3.5" />
             Attachments
           </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => inputRef.current?.click()}
-          >
-            {busy ? (
-              <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-            ) : (
-              <Upload className="mr-1.5 h-3 w-3" />
-            )}
-            Upload
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => setDesignOpen(true)}
+            >
+              <Palette className="mr-1.5 h-3 w-3" />
+              Create visual
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+            >
+              {busy ? (
+                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+              ) : (
+                <Upload className="mr-1.5 h-3 w-3" />
+              )}
+              Upload
+            </Button>
+          </div>
           <input
             ref={inputRef}
             type="file"
@@ -254,6 +294,35 @@ export function PostAttachments({
         </p>
       </CardContent>
     </Card>
+
+    {/* Create-visual drawer — embeds the full Visual Studio designer */}
+    <Sheet open={designOpen} onOpenChange={setDesignOpen}>
+      <SheetContent
+        side="right"
+        className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none data-[side=right]:lg:max-w-4xl"
+      >
+        <SheetHeader className="border-b border-border/50">
+          <SheetTitle className="flex items-center gap-2">
+            <Palette className="h-4 w-4 text-primary" />
+            Create a visual
+          </SheetTitle>
+          <SheetDescription>
+            Design a branded image, banner, announcement, or carousel and add it
+            straight to this post.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="p-4">
+          {designOpen && (
+            <VisualDesigner
+              embedded
+              seedContent={postContent}
+              onAttach={handleCreatedVisual}
+            />
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+
     {confirmDialog}
     </>
   );

@@ -65,8 +65,23 @@ export class AssetsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateAssetDto) {
-    return this.assetsService.update(id, dto);
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiOkResponse({
+    description:
+      'Updates an asset. Send multipart with a "file" to replace the rendered file in place (keeps the same id).',
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      dest: ASSET_DIR,
+      limits: { fileSize: MAX_UPLOAD_BYTES },
+    }),
+  )
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateAssetDto,
+    @UploadedFile() file?: UploadedFileLike,
+  ) {
+    return this.assetsService.update(id, dto, file);
   }
 
   @Delete(':id')

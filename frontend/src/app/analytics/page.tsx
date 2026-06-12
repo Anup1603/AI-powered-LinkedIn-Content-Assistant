@@ -10,11 +10,12 @@ import {
   Repeat2,
   Plus,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ComingSoon } from "@/components/shared/coming-soon";
 import { analyticsApi } from "@/lib/api/analytics";
+import { PageHeader, PageBody } from "@/components/layout/page-header";
 
 interface AnalyticsSummary {
   totalPosts: number;
@@ -85,24 +86,20 @@ export default function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
-      {/* ─── Header ─── */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <BarChart3 className="h-6 w-6 text-primary" />
-            Analytics
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Track your content performance (manual entry)
-          </p>
-        </div>
-        <Button size="sm" className="h-8 gradient-primary text-white border-0">
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Add Metrics
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl">
+      <PageHeader
+        icon={BarChart3}
+        title="Analytics"
+        subtitle="Track your content performance (manual entry)"
+        actions={
+          <Button size="sm" className="h-8 gradient-primary text-white border-0">
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Add Metrics
+          </Button>
+        }
+      />
 
+      <PageBody className="space-y-8">
       {/* ─── Metric Cards ─── */}
       {isLoading ? (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
@@ -135,6 +132,7 @@ export default function AnalyticsPage() {
         feature="Metrics Entry Form"
         description="A streamlined form to manually enter LinkedIn post metrics (impressions, likes, comments, reposts) when API-based tracking is not available."
       />
+      </PageBody>
     </div>
   );
 }

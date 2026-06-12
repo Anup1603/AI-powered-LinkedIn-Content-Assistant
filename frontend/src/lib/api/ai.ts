@@ -53,6 +53,7 @@ export const aiApi = {
   generateVisualContent: (data: {
     template: "quote" | "banner" | "announcement" | "carousel";
     topic?: string;
+    content?: string;
     slideCount?: number;
   }) =>
     apiClient.post<{

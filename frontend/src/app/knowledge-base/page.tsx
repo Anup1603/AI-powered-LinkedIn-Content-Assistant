@@ -53,6 +53,7 @@ import type { KnowledgeSource, KnowledgeSourceType, BrandProfile } from "@/lib/c
 import { knowledgeApi } from "@/lib/api/knowledge";
 import { brandProfileApi } from "@/lib/api/brand-profile";
 import { useConfirm } from "@/components/shared/confirm-dialog";
+import { PageHeader, PageBody } from "@/components/layout/page-header";
 import { toast } from "sonner";
 
 const SOURCE_ICONS: Record<KnowledgeSourceType, React.ElementType> = {
@@ -175,29 +176,23 @@ export default function KnowledgeBasePage() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      {/* Sticky header */}
-      <div className="sticky top-0 z-20 border-b border-border/50 bg-background/95 px-4 pt-4 pb-4 backdrop-blur sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
-      {/* ─── Header ─── */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <BookOpen className="h-6 w-6 text-primary" />
-            Knowledge
-          </h1>
-          <p className="text-sm text-muted-foreground">
+      <PageHeader
+        icon={BookOpen}
+        title="Knowledge"
+        subtitle={
+          <>
             Documents the AI reads to write in your voice. Brand voice &amp;
             colors live in{" "}
             <Link href="/settings/brand" className="text-primary hover:underline">
               Settings → Brand
             </Link>
             .
-          </p>
-        </div>
-      </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Scrollable content */}
-      <div className="px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+      <PageBody className="space-y-8">
       {/* ─── Brand Profile Card ─── */}
       <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
         <CardHeader className="pb-4">
@@ -430,7 +425,7 @@ export default function KnowledgeBasePage() {
           )}
         </Card>
       </div>
-      </div>
+      </PageBody>
 
       {confirmDialog}
     </div>

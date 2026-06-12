@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -41,7 +41,9 @@ export default function BrandSettingsPage() {
   const [pillars, setPillars] = useState("");
   const [voiceRules, setVoiceRules] = useState("");
   const [avoidRules, setAvoidRules] = useState("");
-  const snapshot = useRef<Snapshot | null>(null);
+  // Snapshot of values when editing started — in state so the dirty check can
+  // read it during render (a ref can't be read during render).
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -65,7 +67,7 @@ export default function BrandSettingsPage() {
   }, []);
 
   const startEdit = () => {
-    snapshot.current = {
+    setSnapshot({
       brandColor,
       logoUrl,
       headline,
@@ -73,12 +75,12 @@ export default function BrandSettingsPage() {
       pillars,
       voiceRules,
       avoidRules,
-    };
+    });
     setIsEditing(true);
   };
 
   const cancelEdit = () => {
-    const s = snapshot.current;
+    const s = snapshot;
     if (s) {
       setBrandColor(s.brandColor);
       setLogoUrl(s.logoUrl);
@@ -115,6 +117,19 @@ export default function BrandSettingsPage() {
     }
   };
 
+  // Save is only enabled once something actually changed vs. the snapshot
+  // captured when editing started.
+  const snap = snapshot;
+  const dirty =
+    !!snap &&
+    (snap.brandColor !== brandColor ||
+      snap.logoUrl !== logoUrl ||
+      snap.headline !== headline ||
+      snap.audience !== audience ||
+      snap.pillars !== pillars ||
+      snap.voiceRules !== voiceRules ||
+      snap.avoidRules !== avoidRules);
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -140,6 +155,7 @@ export default function BrandSettingsPage() {
               onEdit={startEdit}
               onCancel={cancelEdit}
               onSave={handleSave}
+              canSave={dirty}
               saveLabel="Save brand"
             />
           </CardAction>

@@ -14,6 +14,8 @@ import {
   Zap,
   AlertCircle,
   Plus,
+  PieChart,
+  Activity,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,8 +23,10 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STATUS_CONFIG, FORMAT_LABELS } from "@/lib/constants";
-import type { Post, PostStatus, PostFormat } from "@/lib/constants";
+import type { Post, PostStatus } from "@/lib/constants";
 import { postsApi } from "@/lib/api/posts";
+import { userApi } from "@/lib/api/user";
+import { PageHeader, PageBody } from "@/components/layout/page-header";
 
 function formatRelativeTime(dateStr: string) {
   const now = new Date();
@@ -76,6 +80,130 @@ function StatCard({
             <Icon className="h-5 w-5" />
           </div>
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Status Breakdown (SVG donut) ───
+function StatusBreakdown({
+  data,
+}: {
+  data: {
+    counts: { status: string; label: string; value: number; color: string }[];
+    total: number;
+  };
+}) {
+  const { counts, total } = data;
+  const radius = 42;
+  const circ = 2 * Math.PI * radius;
+  // Precompute each arc's length + start offset purely (no render-time mutation).
+  const segments = counts.map((c, i) => {
+    const before = counts.slice(0, i).reduce((sum, x) => sum + x.value, 0);
+    return {
+      ...c,
+      dash: total ? (c.value / total) * circ : 0,
+      offset: total ? (before / total) * circ : 0,
+    };
+  });
+
+  return (
+    <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+      <CardContent className="p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
+          <PieChart className="h-4 w-4 text-primary" />
+          Status breakdown
+        </h2>
+        {total === 0 ? (
+          <p className="py-8 text-center text-xs text-muted-foreground">
+            No posts yet — create one to see your status mix.
+          </p>
+        ) : (
+          <div className="flex items-center gap-6">
+            <div className="relative h-32 w-32 shrink-0">
+              <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--muted)"
+                  strokeWidth={14}
+                />
+                {segments.map((c) => (
+                  <circle
+                    key={c.status}
+                    cx="50"
+                    cy="50"
+                    r={radius}
+                    fill="none"
+                    stroke={c.color}
+                    strokeWidth={14}
+                    strokeDasharray={`${c.dash} ${circ - c.dash}`}
+                    strokeDashoffset={-c.offset}
+                  />
+                ))}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-foreground">{total}</span>
+                <span className="text-[10px] text-muted-foreground">posts</span>
+              </div>
+            </div>
+            <div className="flex-1 space-y-2">
+              {counts.map((c) => (
+                <div key={c.status} className="flex items-center gap-2 text-xs">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: c.color }}
+                  />
+                  <span className="text-muted-foreground">{c.label}</span>
+                  <span className="ml-auto font-semibold text-foreground">
+                    {c.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Weekly Activity (CSS bars) ───
+function WeeklyActivity({
+  data,
+}: {
+  data: { days: { label: string; count: number }[]; max: number };
+}) {
+  const total = data.days.reduce((sum, d) => sum + d.count, 0);
+  return (
+    <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+      <CardContent className="p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+            <Activity className="h-4 w-4 text-teal" />
+            This week&apos;s activity
+          </h2>
+          <span className="text-xs text-muted-foreground">{total} created</span>
+        </div>
+        <div className="flex h-28 items-end justify-between gap-2">
+          {data.days.map((d, i) => (
+            <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+              <div className="flex w-full flex-1 items-end">
+                <div
+                  className={`w-full rounded-t transition-all ${d.count ? "gradient-primary" : "bg-muted"}`}
+                  style={{ height: d.count ? `${(d.count / data.max) * 100}%` : "6px" }}
+                  title={`${d.count} post${d.count === 1 ? "" : "s"}`}
+                />
+              </div>
+              <span className="text-[10px] text-muted-foreground">{d.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Posts created in the last 7 days
+        </p>
       </CardContent>
     </Card>
   );
@@ -188,6 +316,56 @@ export default function DashboardPage() {
     return { drafts, scheduled, published };
   }, [posts]);
 
+  // Status mix for the breakdown donut (only non-empty statuses).
+  const statusBreakdown = useMemo(() => {
+    const order: PostStatus[] = [
+      "DRAFT",
+      "SCHEDULED",
+      "PUBLISHED",
+      "FAILED",
+      "ARCHIVED",
+    ];
+    const colorVar: Record<string, string> = {
+      DRAFT: "var(--amber)",
+      SCHEDULED: "var(--indigo)",
+      PUBLISHED: "var(--emerald)",
+      FAILED: "var(--rose)",
+      ARCHIVED: "var(--muted-foreground)",
+    };
+    const counts = order
+      .map((status) => ({
+        status,
+        label: STATUS_CONFIG[status].label,
+        value: posts.filter((p) => p.status === status).length,
+        color: colorVar[status],
+      }))
+      .filter((x) => x.value > 0);
+    const total = counts.reduce((sum, c) => sum + c.value, 0);
+    return { counts, total };
+  }, [posts]);
+
+  // Posts created per day over the last 7 days.
+  const weeklyActivity = useMemo(() => {
+    const now = new Date();
+    const days = Array.from({ length: 7 }, (_, idx) => {
+      const start = new Date(now);
+      start.setDate(now.getDate() - (6 - idx));
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 1);
+      const count = posts.filter((p) => {
+        const t = new Date(p.createdAt).getTime();
+        return t >= start.getTime() && t < end.getTime();
+      }).length;
+      return {
+        label: start.toLocaleDateString("en-US", { weekday: "narrow" }),
+        count,
+      };
+    });
+    const max = Math.max(1, ...days.map((d) => d.count));
+    return { days, max };
+  }, [posts]);
+
   const recentDrafts = useMemo(
     () =>
       posts
@@ -214,44 +392,53 @@ export default function DashboardPage() {
   const [greeting, setGreeting] = useState("Welcome back");
   useEffect(() => setGreeting(getGreeting()), []);
 
-  return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto">
-      {/* ─── Header ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {greeting}, Anup 👋
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Here&apos;s your content overview for today
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/editor"
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "h-9",
-            })}
-          >
-            <Send className="mr-2 h-4 w-4" />
-            Quick Publish
-          </Link>
-          <Link
-            href="/posts?create=1"
-            className={buttonVariants({
-              size: "sm",
-              className:
-                "h-9 gradient-primary border-0 text-white shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/40",
-            })}
-          >
-            <Sparkles className="mr-2 h-4 w-4" />
-            Generate Post
-          </Link>
-        </div>
-      </div>
+  // The user's name comes from the backend profile, not a hardcoded value.
+  const [userName, setUserName] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    userApi
+      .me()
+      .then(({ data }) => active && setUserName(data.name?.trim() || null))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
+  return (
+    <div className="mx-auto max-w-7xl">
+      <PageHeader
+        title={`${greeting}${userName ? `, ${userName}` : ""} 👋`}
+        subtitle="Here's your content overview for today"
+        actions={
+          <>
+            <Link
+              href="/editor"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "h-9",
+              })}
+            >
+              <Send className="mr-2 h-4 w-4" />
+              Quick Publish
+            </Link>
+            <Link
+              href="/posts/new"
+              className={buttonVariants({
+                size: "sm",
+                className:
+                  "h-9 gradient-primary border-0 text-white shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/40",
+              })}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              Generate Post
+            </Link>
+          </>
+        }
+      />
+
+      <PageBody className="space-y-8">
       {/* ─── Error Alert ─── */}
       {error && (
         <Card className="border-rose/30 bg-rose/5">
@@ -295,6 +482,19 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* ─── Insight charts ─── */}
+      {isLoading ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-48 rounded-xl" />
+          <Skeleton className="h-48 rounded-xl" />
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <StatusBreakdown data={statusBreakdown} />
+          <WeeklyActivity data={weeklyActivity} />
+        </div>
+      )}
+
       {/* ─── Content Grid ─── */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Recent Drafts (3 cols) */}
@@ -333,7 +533,7 @@ export default function DashboardPage() {
                     Generate your first AI-powered LinkedIn post to get started
                   </p>
                   <Link
-                    href="/posts?create=1"
+                    href="/posts/new"
                     className={buttonVariants({
                       size: "sm",
                       className: "gradient-primary text-white border-0",
@@ -433,6 +633,7 @@ export default function DashboardPage() {
           </Card>
         </div>
       </div>
+      </PageBody>
     </div>
   );
 }

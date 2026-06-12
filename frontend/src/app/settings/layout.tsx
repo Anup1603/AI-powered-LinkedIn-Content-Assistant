@@ -12,6 +12,7 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader, PageBody } from "@/components/layout/page-header";
 
 const SETTINGS_NAV = [
   { href: "/settings/account", label: "Account", icon: User },
@@ -25,17 +26,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
-      <div className="mb-6 space-y-1">
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-          <SettingsIcon className="h-6 w-6 text-primary" />
-          Settings
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your account, connections, brand, and preferences.
-        </p>
-      </div>
+    <div className="mx-auto max-w-6xl">
+      <PageHeader
+        icon={SettingsIcon}
+        title="Settings"
+        subtitle="Manage your account, connections, brand, and preferences."
+      />
 
+      <PageBody>
       <div className="grid gap-6 lg:grid-cols-[208px_1fr] lg:items-start">
         {/* Sub-sidebar */}
         <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border/50 bg-card/60 p-2 lg:flex-col lg:overflow-visible">
@@ -63,6 +61,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
         {/* Content */}
         <div className="min-w-0">{children}</div>
       </div>
+      </PageBody>
     </div>
   );
 }

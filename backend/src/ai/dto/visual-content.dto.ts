@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export type VisualTemplate = 'quote' | 'banner' | 'announcement' | 'carousel';
 
@@ -12,6 +20,15 @@ export class VisualContentDto {
   @IsOptional()
   @IsString()
   topic?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Existing post body to base the visual on (used when no explicit topic is given).',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  content?: string;
 
   @ApiPropertyOptional({ minimum: 3, maximum: 10, example: 5 })
   @IsOptional()

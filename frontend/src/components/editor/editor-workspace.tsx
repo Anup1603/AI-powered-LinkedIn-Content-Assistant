@@ -71,6 +71,7 @@ import { aiApi, type RewriteRequest } from "@/lib/api/ai";
 import { knowledgeApi } from "@/lib/api/knowledge";
 import { PostStatusControl } from "@/components/posts/post-status-control";
 import { PostAttachments } from "@/components/editor/post-attachments";
+import { PageHeader } from "@/components/layout/page-header";
 
 const maxChars = 3000;
 
@@ -350,13 +351,14 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
 
   return (
     <div className="max-w-7xl mx-auto">
-      {/* Sticky header */}
-      <div className="sticky top-0 z-20 border-b border-border/50 bg-background/95 px-6 py-4 backdrop-blur lg:px-8">
-      {/* ─── Header ─── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <PenLine className="h-6 w-6 text-primary" />
+      <PageHeader
+        icon={PenLine}
+        breadcrumb={[
+          { label: "Editor", href: "/posts" },
+          { label: title.trim() || "New draft" },
+        ]}
+        title={
+          <>
             Post Editor
             {editingId ? (
               <PostStatusControl
@@ -377,14 +379,15 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
                 {statusConfig.label}
               </Badge>
             )}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {editingId
-              ? "Editing a saved draft — changes are stored as versions"
-              : "New draft — save it to keep your work"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+          </>
+        }
+        subtitle={
+          editingId
+            ? "Editing a saved draft — changes are stored as versions"
+            : "New draft — save it to keep your work"
+        }
+        actions={
+          <>
           <Button
             variant="outline"
             size="sm"
@@ -459,12 +462,12 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
             )}
             {isCopied ? "Copied!" : "Copy"}
           </Button>
-        </div>
-      </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Scrollable content */}
-      <div className="px-6 py-6 lg:px-8">
+      <div className="px-4 py-6 sm:px-6 lg:px-8">
       {loadError && (
         <Card className="mb-4 border-rose/30 bg-rose/5">
           <CardContent className="p-4 text-sm text-rose">{loadError}</CardContent>
@@ -609,6 +612,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
             postId={editingId}
             onRequirePost={() => persist({ silent: true })}
             pendingAssetId={searchParams.get("assetId") ?? undefined}
+            postContent={content}
           />
         </div>
 

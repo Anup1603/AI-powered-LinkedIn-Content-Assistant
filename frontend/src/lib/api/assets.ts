@@ -47,8 +47,32 @@ export const assetApi = {
 
   update: (
     id: string,
-    data: { name?: string; postId?: string; config?: unknown },
-  ) => apiClient.put<Asset>(`/assets/${id}`, data),
+    data: {
+      name?: string;
+      postId?: string;
+      config?: unknown;
+      // When replacing the rendered file in place (keeps the same asset id).
+      file?: Blob;
+      filename?: string;
+      kind?: AssetKind;
+      pageCount?: number;
+    },
+  ) => {
+    // No new file → plain JSON update.
+    if (!data.file) {
+      const { name, postId, config } = data;
+      return apiClient.put<Asset>(`/assets/${id}`, { name, postId, config });
+    }
+    // Replacing the file → multipart so the backend can swap it on disk.
+    const form = new FormData();
+    form.append("file", data.file, data.filename ?? "asset");
+    if (data.name) form.append("name", data.name);
+    if (data.postId) form.append("postId", data.postId);
+    if (data.kind) form.append("kind", data.kind);
+    if (data.config !== undefined) form.append("config", JSON.stringify(data.config));
+    if (data.pageCount !== undefined) form.append("pageCount", String(data.pageCount));
+    return apiClient.put<Asset>(`/assets/${id}`, form);
+  },
 
   remove: (id: string) => apiClient.delete(`/assets/${id}`),
 };

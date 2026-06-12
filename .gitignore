@@ -1,6 +1,6 @@
-.claude/
-.cursor/
-.codex/
+.claude*
+.cursor*
+.codex*
 .agents/
 .idea
 .vscode

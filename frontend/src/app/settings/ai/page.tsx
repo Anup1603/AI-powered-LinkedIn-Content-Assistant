@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DollarSign, Info } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -50,7 +50,9 @@ export default function AiSettingsPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [aiCallCount, setAiCallCount] = useState<number | null>(null);
-  const snapshot = useRef<Snapshot | null>(null);
+  // Snapshot of the values when editing started — kept in state so the dirty
+  // check below can read it during render without touching a ref.
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -92,18 +94,18 @@ export default function AiSettingsPage() {
   );
 
   const startEdit = () => {
-    snapshot.current = {
+    setSnapshot({
       activeProvider,
       activeModel,
       customModel,
       fallbackProvider,
       fallbackModel,
-    };
+    });
     setIsEditing(true);
   };
 
   const cancelEdit = () => {
-    const s = snapshot.current;
+    const s = snapshot;
     if (s) {
       setActiveProvider(s.activeProvider);
       setActiveModel(s.activeModel);
@@ -175,6 +177,17 @@ export default function AiSettingsPage() {
       ? 0
       : Math.min(100, (aiCallCount / AI_GENERATION_BUDGET) * 100);
 
+  // Enable Save only when the form is valid AND something changed.
+  const snap = snapshot;
+  const dirty =
+    !!snap &&
+    (snap.activeProvider !== activeProvider ||
+      snap.activeModel !== activeModel ||
+      snap.customModel !== customModel ||
+      snap.fallbackProvider !== fallbackProvider ||
+      snap.fallbackModel !== fallbackModel);
+  const canSave = Boolean(activeModel.trim()) && dirty;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <Card className="border-border/50 bg-card/80">
@@ -194,7 +207,7 @@ export default function AiSettingsPage() {
                 onCancel={cancelEdit}
                 onSave={handleSave}
                 saveLabel="Save provider"
-                canSave={Boolean(activeModel.trim())}
+                canSave={canSave}
               />
             </CardAction>
           )}
