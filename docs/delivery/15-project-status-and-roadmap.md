@@ -1,6 +1,6 @@
 # Project Status, Phase-1 Completion & Roadmap
 
-_Last reviewed: 2026-06-10 · Branch: `phase-1/final-version`_
+_Last reviewed: 2026-06-12 · Branch: `main`_
 
 This document is the single source of truth for **where the whole project stands**
 (backend + frontend), **whether Phase 1 is complete**, **what is still missing**, and
@@ -19,7 +19,16 @@ This document is the single source of truth for **where the whole project stands
 
 ## 1. Verdict — Is Phase 1 complete?
 
-**Yes — Phase 1 is functionally complete, and the build has run ahead into Phases 2, 3, 4 (partial) and 6 (mostly).**
+**Yes — Phase 1 is COMPLETE.** The build has also run ahead into the granular roadmap's
+Phases 2, 3, 4 (partial) and 6 (mostly).
+
+> **Personal-use two-phase framing.** For this personal build we think in two phases:
+> **Phase 1 = the complete content app** (generate → edit → attach → save → schedule →
+> mark-published) — **done** — and **Phase 2 = connecting the real LinkedIn account and
+> publishing directly from the app.** Phase 2 is now the active focus; its detailed,
+> code-grounded plan is in
+> [18-phase-2-linkedin-publishing-plan.md](18-phase-2-linkedin-publishing-plan.md).
+> (Phase 2 here maps to the 8-phase roadmap's "Phase 5: LinkedIn Publishing".)
 
 Phase 1's exit criterion from the roadmap is: _"User can create, edit, save, and copy a
 LinkedIn post."_ That is fully met, and then some. The app runs end-to-end against the
@@ -27,9 +36,9 @@ real NestJS backend: a user can **generate with AI → edit → attach files →
 schedule → mark as manually published**, with three theme modes and full mobile layout.
 
 What remains before we can call the **whole MVP** done is narrow and known: a
-real **scheduled-post worker**, **LinkedIn OAuth/publishing**, **semantic retrieval**
-for the knowledge base, and finishing the **Analytics** manual-entry UI. These are
-Phase 4/5/3/7 items, not Phase 1.
+real **scheduled-post worker**, **LinkedIn OAuth/publishing** (Phase 2, see doc 18),
+**semantic retrieval** for the knowledge base, and finishing the **Analytics**
+manual-entry UI.
 
 MVP acceptance checklist (from [10-Backend-implementation-plan.md](10-Backend-implementation-plan.md)):
 
@@ -62,7 +71,16 @@ MVP acceptance checklist (from [10-Backend-implementation-plan.md](10-Backend-im
 
 ---
 
-## 3. What changed since the last review (2026-06-08)
+## 3. What changed since the last review
+
+**2026-06-12 (UI polish round + Phase 2 planning):** made every page **header sticky**
+(app-shell height fix so `<main>` is the scroll container); fixed the **suggested-topics**
+card layout and the **editor's mobile right-shift**; added **"My assets"** to the editor
+Attachments section — pick previously created/uploaded assets and attach **copies**
+(`frontend/src/components/editor/asset-picker-dialog.tsx`). Authored the detailed
+[Phase 2 LinkedIn publishing plan](18-phase-2-linkedin-publishing-plan.md).
+
+**Earlier (since 2026-06-08):**
 
 The last review covered the Generate → Edit → Save → Schedule loop and theming. Since
 then the following landed (commits `74571d4`, `c4f32b6`, plus the Visual Studio work):
@@ -157,7 +175,8 @@ theme toggle in the footer.
 2. **Calendar drag-and-drop** — `interactionPlugin` is loaded but there's no
    `eventDrop` handler, so you can't drag a post to reschedule yet. (Phase 4)
 3. **LinkedIn OAuth + direct publishing** — fully stubbed; token encryption helpers not
-   written. Manual copy + `mark-manual-published` is the only path. (Phase 5)
+   written. Manual copy + `mark-manual-published` is the only path. **This is now Phase 2 —
+   see the detailed plan in [doc 18](18-phase-2-linkedin-publishing-plan.md).** (roadmap Phase 5)
 4. **Knowledge base is not real RAG** — paste-only (no PDF/DOCX parsing), no embeddings,
    retrieval is "last 5 chunks" not relevance-ranked. (Phase 3 completion)
 5. **Analytics UI** — summary cards are live, but the **manual metrics entry form**,
@@ -186,8 +205,9 @@ theme toggle in the footer.
    and a couple of charts to replace the placeholders. (Phase 7) _M_
 5. **Knowledge RAG pass** — file parsing (PDF/DOCX) + embeddings + top-k retrieval;
    reuses the existing `assets` upload pipeline. (Phase 3 completion) _L_
-6. **LinkedIn OAuth + publishing** — implement OAuth, token encryption (infra is
-   present), and `publish/:id`; keep manual fallback. (Phase 5) _L_
+6. **LinkedIn OAuth + publishing (Phase 2 — active focus)** — implement OAuth, token
+   encryption (infra is present), and `publish/:id`; keep manual fallback. Step-by-step
+   plan: [18-phase-2-linkedin-publishing-plan.md](18-phase-2-linkedin-publishing-plan.md). (roadmap Phase 5) _L_
 7. **Polish:** logo upload, account deletion, version-restore UI, AI image generation
    toggle. (Phase 6/8)
 

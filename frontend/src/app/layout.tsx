@@ -39,7 +39,7 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider delay={200}>
             <SidebarProvider>
-              <div className="flex h-full w-full">
+              <div className="flex h-svh w-full overflow-hidden">
                 {/* Desktop sidebar — hidden on mobile */}
                 <div className="hidden md:block">
                   <AppSidebar />

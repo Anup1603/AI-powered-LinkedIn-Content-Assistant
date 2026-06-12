@@ -237,16 +237,14 @@ export function GenerateForm({ onDraftSaved, onClose }: GenerateFormProps) {
                       onClick={() => applyTopic(topic)}
                       className="w-full text-left rounded-lg border border-border/60 bg-background/50 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold">
-                          {topic.title}
-                        </span>
-                        {topic.format && (
-                          <Badge variant="secondary" className="text-[10px]">
-                            {topic.format}
-                          </Badge>
-                        )}
-                      </div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {topic.title}
+                      </p>
+                      {topic.format && (
+                        <p className="mt-1 text-[11px] font-medium text-primary/80">
+                          {topic.format}
+                        </p>
+                      )}
                       {(topic.angle || topic.whyItWorks) && (
                         <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
                           {topic.angle || topic.whyItWorks}

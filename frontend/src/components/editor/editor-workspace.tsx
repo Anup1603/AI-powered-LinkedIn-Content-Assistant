@@ -475,7 +475,7 @@ export function EditorWorkspace({ postId }: { postId?: string }) {
       )}
 
       {/* ─── Editor Layout ─── */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 *:min-w-0 lg:grid-cols-[1fr_340px]">
         {/* Left: Editor Panel */}
         <div className="space-y-4">
           <Input

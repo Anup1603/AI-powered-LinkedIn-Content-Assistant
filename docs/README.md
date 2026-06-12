@@ -33,6 +33,7 @@ This folder contains the planning, product, design, and technical documents for 
 - [Backend Implementation Plan](delivery/10-Backend-implementation-plan.md)
 - [Frontend Implementation Plan](delivery/14-Frontend-implementation_plan.md)
 - [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md)
+- [Phase 2 — LinkedIn Publishing Plan](delivery/18-phase-2-linkedin-publishing-plan.md)
 
 ### Quality
 
@@ -57,10 +58,17 @@ This folder contains the planning, product, design, and technical documents for 
 13. [Swagger API Testing Guide](quality/13-swagger-api-testing-guide.md)
 14. [Frontend Implementation Plan](delivery/14-Frontend-implementation_plan.md)
 15. [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md)
+16. [Phase 2 — LinkedIn Publishing Plan](delivery/18-phase-2-linkedin-publishing-plan.md)
 
 ## Current Product Stage
 
-Phase 1 (personal-use MVP foundation) is functionally complete and the build has run ahead into Phases 2–4 and 6. See [Project Status, Phase-1 Completion & Roadmap](delivery/15-project-status-and-roadmap.md) for the current state, what's missing, and next steps. The product remains a personal-use MVP, not a multi-user SaaS.
+**Phase 1 (the complete content app) is ✅ COMPLETE.** In this personal-use build we work in
+two phases: Phase 1 = generate → edit → attach → schedule → mark-published (done, and run
+ahead into roadmap Phases 2–4 and 6), and **Phase 2 = connecting the real LinkedIn account
+and publishing directly from the app — now the active focus.** See
+[Project Status & Roadmap](delivery/15-project-status-and-roadmap.md) for the current state
+and the [Phase 2 — LinkedIn Publishing Plan](delivery/18-phase-2-linkedin-publishing-plan.md)
+for the step-by-step build. The product remains a personal-use MVP, not a multi-user SaaS.
 
 ## Guiding Principle
 

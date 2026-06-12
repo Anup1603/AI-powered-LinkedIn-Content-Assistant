@@ -1,6 +1,16 @@
 # Product Roadmap
 
-## Phase 0: Planning and Setup
+_Status legend: ✅ complete · ◑ partial · ⏳ planned._
+
+> **Personal-use two-phase framing.** Day to day this personal build is run in **two
+> phases**: **Phase 1 = the complete content app** (everything below through visuals and
+> manual publishing) — **complete** — and **Phase 2 = connecting the real LinkedIn account
+> and publishing directly** (the granular "Phase 5: LinkedIn Publishing" below; now the
+> active focus). The detailed Phase 2 plan lives in
+> [delivery/18-phase-2-linkedin-publishing-plan.md](../delivery/18-phase-2-linkedin-publishing-plan.md).
+> The fine-grained phases below remain the engineering breakdown.
+
+## Phase 0: Planning and Setup — ✅ Complete
 
 Goal: create the project structure, docs, and implementation plan.
 
@@ -15,7 +25,7 @@ Deliverables:
 - AI cost strategy
 - LinkedIn integration plan
 
-## Phase 1: Personal MVP Foundation
+## Phase 1: Personal MVP Foundation — ✅ Complete
 
 Goal: build the first usable app for one user.
 
@@ -33,7 +43,7 @@ Exit criteria:
 
 - User can create, edit, save, and copy a LinkedIn post.
 
-## Phase 2: AI Content Generation
+## Phase 2: AI Content Generation — ✅ Complete
 
 Goal: make the product useful for content creation.
 
@@ -50,7 +60,7 @@ Exit criteria:
 
 - User can generate and refine posts from a rough idea.
 
-## Phase 3: Personal Knowledge Base
+## Phase 3: Personal Knowledge Base — ◑ Partial (paste-only; embeddings/RAG pending)
 
 Goal: personalize content using user knowledge.
 
@@ -66,7 +76,7 @@ Exit criteria:
 
 - Generated posts use relevant personal context.
 
-## Phase 4: Calendar and Scheduling
+## Phase 4: Calendar and Scheduling — ◑ Partial (views done; worker + drag-reschedule pending)
 
 Goal: support content planning.
 
@@ -82,7 +92,7 @@ Exit criteria:
 
 - User can plan one week of LinkedIn content.
 
-## Phase 5: LinkedIn Publishing
+## Phase 5: LinkedIn Publishing — ⏳ Active focus (this is personal "Phase 2"; see [doc 18](../delivery/18-phase-2-linkedin-publishing-plan.md))
 
 Goal: support one-click publishing where possible.
 
@@ -98,7 +108,7 @@ Exit criteria:
 
 - User can publish a post directly or fall back to copy/export.
 
-## Phase 6: Visual Content
+## Phase 6: Visual Content — ✅ Mostly complete (AI image generation still disabled)
 
 Goal: generate LinkedIn-ready visuals.
 
@@ -114,7 +124,7 @@ Exit criteria:
 
 - User can attach a simple branded visual to a post.
 
-## Phase 7: Analytics Lite
+## Phase 7: Analytics Lite — ◑ Partial (summary live; manual-entry form + charts pending)
 
 Goal: track performance manually before API integration.
 
@@ -128,7 +138,7 @@ Exit criteria:
 
 - User can learn which content themes work.
 
-## Phase 8: SaaS Preparation
+## Phase 8: SaaS Preparation — ⏳ Planned
 
 Goal: prepare for external users.
 

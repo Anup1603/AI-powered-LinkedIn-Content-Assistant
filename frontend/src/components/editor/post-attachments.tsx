@@ -10,6 +10,7 @@ import {
   Loader2,
   Download,
   Palette,
+  Images,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import {
 import { assetApi, type Asset, type AssetKind } from "@/lib/api/assets";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { VisualDesigner } from "@/components/visual-studio/visual-designer";
+import { AssetPickerDialog } from "@/components/editor/asset-picker-dialog";
 import { cn } from "@/lib/utils";
 
 function kindFromMime(mime: string): AssetKind | null {
@@ -54,6 +56,7 @@ export function PostAttachments({
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [designOpen, setDesignOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { confirm, dialog: confirmDialog } = useConfirm();
 
@@ -172,12 +175,21 @@ export function PostAttachments({
     <>
     <Card className="border-border/50 bg-card/80">
       <CardContent className="space-y-3 p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <Paperclip className="h-3.5 w-3.5" />
             Attachments
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => setPickerOpen(true)}
+            >
+              <Images className="mr-1.5 h-3 w-3" />
+              My assets
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -322,6 +334,15 @@ export function PostAttachments({
         </div>
       </SheetContent>
     </Sheet>
+
+    {/* Pick from previously created/uploaded assets — attaches copies. */}
+    <AssetPickerDialog
+      open={pickerOpen}
+      onOpenChange={setPickerOpen}
+      currentPostId={postId}
+      onRequirePost={onRequirePost}
+      onAttached={(pid) => refresh(pid)}
+    />
 
     {confirmDialog}
     </>
