@@ -9,7 +9,9 @@ The initial version is designed for one user: the founder/operator of this proje
 ```text
 LinkedIn Tool/
   docker-compose.yml
-  .env.example
+  .docker/
+    .gitignore
+    .env.example
   docs/
     README.md
     product/
@@ -33,12 +35,14 @@ LinkedIn Tool/
       12-testing-strategy.md
   backend/
     README.md
+    .gitignore
     .env.example
     src/
     prisma/
     test/
   frontend/
     README.md
+    .gitignore
     .env.example
     app/
     components/
@@ -50,6 +54,14 @@ LinkedIn Tool/
 
 Docker Compose is configured for a local PostgreSQL database only. The container uses PostgreSQL's default `5432` port internally and maps it to `localhost:5433` on the host because `5432` was already occupied on this machine.
 
+Create your local Docker database env file from the example:
+
+```bash
+copy .docker\.env.example .docker\.env
+```
+
+Then update `.docker/.env` with your local database values. The real `.env` file is ignored by `.docker/.gitignore`.
+
 ```bash
 docker compose up -d postgres
 docker compose ps postgres
@@ -59,7 +71,7 @@ docker compose down
 Use this connection string when backend code is added later:
 
 ```text
-postgresql://linkedin:linkedin_dev_password@localhost:5433/linkedin_content?schema=public
+postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@localhost:5433/<POSTGRES_DB>?schema=public
 ```
 
 ## Target Stack

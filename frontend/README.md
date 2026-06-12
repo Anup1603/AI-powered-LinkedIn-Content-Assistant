@@ -1,39 +1,36 @@
-# Frontend
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Next.js frontend for the LinkedIn AI Content Platform.
+## Getting Started
 
-## Planned Stack
+First, run the development server:
 
-- Next.js
-- TypeScript
-- shadcn/ui
-- Tailwind CSS
-- Axios
-- React Hook Form
-- Zod
-- TipTap editor
-- Calendar library
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-## Planned Sections
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-- Dashboard
-- Generate
-- Editor
-- Calendar
-- Knowledge Base
-- Visual Studio
-- Analytics
-- Settings
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## First Implementation Steps
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-1. Scaffold Next.js app.
-2. Configure shadcn/ui and Tailwind CSS.
-3. Add Axios client.
-4. Create app shell with sidebar navigation.
-5. Build draft editor.
-6. Connect to backend post CRUD endpoints.
+## Learn More
 
-## Notes
+To learn more about Next.js, take a look at the following resources:
 
-No frontend app has been generated yet. This folder is currently a planning placeholder.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

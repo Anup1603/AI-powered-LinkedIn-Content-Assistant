@@ -1,0 +1,309 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum PostFormat {
+  THOUGHT_LEADERSHIP
+  STORYTELLING
+  EDUCATIONAL
+  HIRING
+  ANNOUNCEMENT
+  ENGAGEMENT
+}
+
+enum Tone {
+  PROFESSIONAL
+  CASUAL
+  FOUNDER
+  CORPORATE
+  EDUCATIONAL
+  MOTIVATIONAL
+}
+
+enum KnowledgeSourceType {
+  RESUME
+  PORTFOLIO
+  BLOG
+  COMPANY_INFO
+  NOTES
+  ARTICLE
+  DOCUMENT
+}
+
+enum ScheduleStatus {
+  PENDING
+  DUE
+  COMPLETED
+  CANCELED
+  FAILED
+}
+
+enum AssetKind {
+  IMAGE
+  PDF
+  PPTX
+  CARD
+  CAROUSEL
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  name             String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  brandProfile     BrandProfile?
+  aiSettings       AISettings?
+  posts            Post[]
+  knowledgeSources KnowledgeSource[]
+  linkedinAccounts LinkedInAccount[]
+  aiUsage          AIUsage[]
+  assets           Asset[]
+
+  @@index([email])
+}
+
+model BrandProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  headline       String?
+  bio            String?
+  audience       String?
+  contentPillars String[] @default([])
+  voiceRules     String?
+  avoidRules     String?
+  brandColors    String[] @default([])
+  logoUrl        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AISettings {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  activeProvider   String   @default("gemini")
+  activeModel      String   @default("gemini-2.5-flash")
+  fallbackProvider String?
+  fallbackModel    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model KnowledgeSource {
+  id          String              @id @default(uuid())
+  userId      String
+  type        KnowledgeSourceType
+  title       String
+  originalUrl String?
+  fileUrl     String?
+  rawText     String?
+  summary     String?
+  deletedAt   DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks      KnowledgeChunk[]
+
+  @@index([userId])
+  @@index([type])
+  @@index([deletedAt])
+}
+
+model KnowledgeChunk {
+  id          String          @id @default(uuid())
+  sourceId    String
+  chunkIndex  Int
+  content     String
+  embeddingId String?
+  metadata    Json?
+  createdAt   DateTime        @default(now())
+  source      KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, chunkIndex])
+  @@index([sourceId])
+}
+
+model Post {
+  id              String           @id @default(uuid())
+  userId          String
+  title           String?
+  format          PostFormat
+  tone            Tone
+  status          PostStatus       @default(DRAFT)
+  content         String
+  scheduledFor    DateTime?
+  publishedAt     DateTime?
+  linkedinPostUrn String?
+  manualPostUrl   String?
+  archivedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variations      PostVariation[]
+  versions        PostVersion[]
+  schedule        Schedule?
+  publishAttempts PublishAttempt[]
+  visualAssets    VisualAsset[]
+  metrics         ManualMetric[]
+  assets          Asset[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([format])
+  @@index([scheduledFor])
+}
+
+model PostVariation {
+  id        String   @id @default(uuid())
+  postId    String
+  label     String?
+  content   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model PostVersion {
+  id        String   @id @default(uuid())
+  postId    String
+  content   String
+  reason    String?
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model Schedule {
+  id           String         @id @default(uuid())
+  postId       String         @unique
+  scheduledFor DateTime
+  timezone     String?
+  status       ScheduleStatus @default(PENDING)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  post         Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([scheduledFor])
+  @@index([status])
+}
+
+model LinkedInAccount {
+  id               String    @id @default(uuid())
+  userId           String
+  linkedinMemberId String?
+  displayName      String?
+  encryptedToken   String
+  encryptedRefresh String?
+  tokenExpiresAt   DateTime?
+  scopes           String[]  @default([])
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([linkedinMemberId])
+}
+
+model PublishAttempt {
+  id           String   @id @default(uuid())
+  postId       String
+  provider     String
+  status       String
+  requestBody  Json?
+  responseBody Json?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  post         Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([provider])
+  @@index([status])
+}
+
+model AIUsage {
+  id           String   @id @default(uuid())
+  userId       String
+  provider     String
+  model        String
+  feature      String
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Decimal? @db.Decimal(12, 6)
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([provider])
+  @@index([feature])
+  @@index([createdAt])
+}
+
+model VisualAsset {
+  id        String   @id @default(uuid())
+  postId    String?
+  type      String
+  url       String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([postId])
+  @@index([type])
+}
+
+model ManualMetric {
+  id          String   @id @default(uuid())
+  postId      String
+  impressions Int?
+  likes       Int?
+  comments    Int?
+  reposts     Int?
+  notes       String?
+  capturedAt  DateTime @default(now())
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([capturedAt])
+}
+
+model Asset {
+  id         String    @id @default(uuid())
+  userId     String
+  postId     String?
+  kind       AssetKind
+  name       String
+  mimeType   String
+  storageKey String // filename on disk in ASSET_STORAGE_DIR
+  url        String // served URL persisted in the DB
+  config     Json? // editable spec for cards/carousels
+  pageCount  Int?
+  sizeBytes  Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post       Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([postId])
+  @@index([kind])
+}

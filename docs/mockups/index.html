@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Posts Hub Redesign — Mockups</title>
+<link rel="stylesheet" href="mockup.css" />
+</head>
+<body>
+<div class="page" style="max-width:1080px">
+
+  <div class="row gap16" style="align-items:center">
+    <div class="brand-logo gradient-primary" style="width:48px;height:48px;border-radius:13px;font-size:18px">in</div>
+    <div>
+      <h1 style="font-size:26px; font-weight:780; letter-spacing:-0.02em">Posts Hub Redesign <span class="text-gradient">— Visual Mockups</span></h1>
+      <p class="subtitle">Static previews of the proposed UX. Click a screen to open it. Use the ◐ Theme button to preview light/dark.</p>
+    </div>
+  </div>
+
+  <div class="note mt16">Companion to <b style="color:var(--foreground)">&nbsp;docs/posts-hub-redesign-plan.md</b>&nbsp; — these are visuals only, not the real app.</div>
+
+  <!-- Gallery -->
+  <div class="gallery mt24">
+    <a class="shot" href="posts-hub.html">
+      <div class="thumb">
+        <svg width="80" height="56" viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="16" height="52" rx="3"/><rect x="22" y="2" width="24" height="52" rx="3"/><rect x="50" y="2" width="28" height="52" rx="3"/></svg>
+      </div>
+      <div class="meta"><b>1 · Posts Hub</b><p>The new home for content: status rail, full list of every post, and a detail peek with Edit + status control.</p></div>
+    </a>
+
+    <a class="shot" href="create-post-modal.html">
+      <div class="thumb">
+        <svg width="80" height="56" viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="64" height="44" rx="4"/><path d="M20 20h18M20 28h24M52 18l1.5 4 4 1.5-4 1.5L52 29l-1.5-4-4-1.5 4-1.5z"/></svg>
+      </div>
+      <div class="meta"><b>2 · Create Post (modal)</b><p>Full-screen generate flow. Topics optional + "Suggest topics" AI button → variations → Save as Draft.</p></div>
+    </a>
+
+    <a class="shot" href="editor.html">
+      <div class="thumb">
+        <svg width="80" height="56" viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="2"><path d="M44 8l8 8L24 44l-10 2 2-10z"/><path d="M58 10h16M58 18h16M58 26h12"/></svg>
+      </div>
+      <div class="meta"><b>3 · Editor + status control</b><p>Unchanged writing experience, plus a clickable status dropdown and AI assist (Expand / Improve / Tone).</p></div>
+    </a>
+
+    <a class="shot" href="calendar.html">
+      <div class="thumb">
+        <svg width="80" height="56" viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="8" width="68" height="44" rx="4"/><path d="M6 20h68M22 8v44M40 8v44M58 8v44M6 34h68"/></svg>
+      </div>
+      <div class="meta"><b>4 · Calendar</b><p>Professional month/week grid colored by status, with auto-publish for past-due scheduled posts.</p></div>
+    </a>
+  </div>
+
+  <!-- Before / After -->
+  <h2 style="font-size:17px; font-weight:700" class="mt24">What changes</h2>
+  <div class="card card-pad mt12">
+    <table class="cmp">
+      <thead><tr><th>Area</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td class="semib">Tracking content</td><td class="muted">Drafts vanish after generating; only a partial dashboard list</td><td>One <b>Posts hub</b> lists every post with status, dates &amp; search</td></tr>
+        <tr><td class="semib">Topics</td><td class="muted">Must type a topic (≥10 chars) to generate</td><td>Topics <b>optional</b>; AI <b>“Suggest topics”</b> button proposes ideas</td></tr>
+        <tr><td class="semib">Generating</td><td class="muted">A separate full page (<code>/generate</code>)</td><td><b>Create Post</b> opens a full-screen modal from any screen</td></tr>
+        <tr><td class="semib">Save as Draft</td><td class="muted">Saved, then hard to find</td><td>Appears in the hub <b>instantly</b>; click → Edit</td></tr>
+        <tr><td class="semib">Post status</td><td class="muted">Read-only badge, no way to change</td><td><b>Status control</b>: Publish / Schedule / Back to Draft / Archive</td></tr>
+        <tr><td class="semib">Scheduled → done</td><td class="muted">Stays “Scheduled” forever</td><td><b>Auto-flips to Published</b> once the time passes</td></tr>
+        <tr><td class="semib">Calendar</td><td class="muted">Week/Month = “Coming Soon”</td><td>Real <b>FullCalendar</b> grid, color-coded by status</td></tr>
+        <tr><td class="semib">Write your own</td><td class="muted">Possible but undiscoverable</td><td>First-class <b>“Write your own”</b> entry → blank editor + AI help</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Flow -->
+  <h2 style="font-size:17px; font-weight:700" class="mt24">The new core flow</h2>
+  <div class="card card-pad mt12">
+    <div class="flow">
+      <span class="flow-step">Posts hub</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Create Post (modal)</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Suggest / type topic</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Generate variations</span><span class="flow-arrow">→</span>
+      <span class="flow-step accent">Save as Draft</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Appears in hub</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Edit</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Schedule / Publish</span>
+    </div>
+    <div class="flow mt12">
+      <span class="muted xs">Alt path:</span>
+      <span class="flow-step">Write your own</span><span class="flow-arrow">→</span>
+      <span class="flow-step">AI: Expand / Improve / Tone</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Schedule / Publish</span>
+    </div>
+  </div>
+
+  <p class="muted xs mt24">Mockups are illustrative; final spacing, copy, and componentry follow the real shadcn/ui + Tailwind build.</p>
+</div>
+
+<button class="btn btn-outline theme-fab" onclick="document.documentElement.classList.toggle('theme-light')">◐ Theme</button>
+
+<style>
+  .cmp { width:100%; border-collapse:collapse; font-size:13px; }
+  .cmp th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted-foreground); padding:8px 12px; border-bottom:1px solid var(--border); }
+  .cmp td { padding:11px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.5; }
+  .cmp tr:last-child td { border-bottom:0; }
+  .cmp code { font-size:12px; background:var(--muted); padding:1px 5px; border-radius:5px; }
+  .flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .flow-step { font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:9px; border:1px solid var(--border); background: color-mix(in oklch, var(--background) 50%, transparent); }
+  .flow-step.accent { color:var(--primary); border-color: color-mix(in oklch, var(--primary) 40%, transparent); background: color-mix(in oklch, var(--primary) 10%, transparent); }
+  .flow-arrow { color: var(--muted-foreground); font-weight:700; }
+</style>
+</body>
+</html>
